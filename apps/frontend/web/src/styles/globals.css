@@ -1,6 +1,8 @@
 /* 1. Design system (tokens + every sa-* component style, verbatim from the design system) */
 @import "./saudaro-tokens.css";
 @import "./saudaro-bundle.css";
+@import "./saudaro-overrides.css";
+@import "./view-transitions.css";
 
 /* 2. Tailwind: base only emits its variables (preflight is disabled in tailwind.config.ts) */
 @tailwind base;

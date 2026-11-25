@@ -1,5 +1,11 @@
 import containerQueries from "@tailwindcss/container-queries";
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
+
+// The container-queries plugin only ships min-width variants (@md:); this adds the matching @max-md: ones.
+const maxContainerQueries = plugin(({ matchVariant, theme }) => {
+  matchVariant("@max", (value) => `@container (max-width: ${value})`, { values: theme("containers") ?? {} });
+});
 
 /**
  * SAUDARO theme. Every value points at a CSS variable from src/styles/saudaro-tokens.css,
@@ -220,6 +226,6 @@ const config: Config = {
       borderWidth: { 2: "2px" },
     },
   },
-  plugins: [containerQueries],
+  plugins: [containerQueries, maxContainerQueries],
 };
 export default config;

@@ -74,7 +74,7 @@ export function MultiSelect({
                 aria-haspopup="listbox"
                 className="grid cursor-pointer place-items-center border-0 bg-transparent p-0 text-inherit focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-on-card data-[state=closed]:![animation:none]"
               >
-                <Icon name="chevron-down" size={20} className="group-data-[open]:rotate-180" />
+                <Icon name="chevron-down-duo" size={20} className="group-data-[open]:rotate-180" />
               </P.Trigger>
             </div>
           </P.Anchor>

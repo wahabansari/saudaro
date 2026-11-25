@@ -15,6 +15,7 @@ export const MagnifyingGlass = (p: IconProps) => <Svg {...p}><path d="M192,112a8
 export const Check = (p: IconProps) => <Svg {...p}><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></Svg>;
 export const X = (p: IconProps) => <Svg {...p}><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></Svg>;
 export const CaretDown = (p: IconProps) => <Svg {...p}><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></Svg>;
+export const CaretDownDuo = (p: IconProps) => <Svg {...p}><path d="M216,96l-88,88L40,96Z" opacity="0.2"/><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></Svg>;
 export const ArrowRight = (p: IconProps) => <Svg {...p}><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></Svg>;
 export const Plus = (p: IconProps) => <Svg {...p}><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></Svg>;
 export const DownloadSimple = (p: IconProps) => <Svg {...p}><path d="M216,48V208H40V48A16,16,0,0,1,56,32H200A16,16,0,0,1,216,48Z" opacity="0.2"/><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></Svg>;
@@ -95,6 +96,7 @@ export const icons = {
   "check": Check,
   "x": X,
   "chevron-down": CaretDown,
+  "chevron-down-duo": CaretDownDuo,
   "arrow-right": ArrowRight,
   "plus": Plus,
   "download": DownloadSimple,

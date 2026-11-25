@@ -1,0 +1,167 @@
+/* Styles for the "ErrorPage" design page. */
+html,body{margin:0}
+*{box-sizing:border-box}
+body{font-optical-sizing:auto;background:#fff;color:var(--ink);font-family:var(--font-sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+.navbar-wrap{display:flex;align-items:center;height:100%;padding:0;width:100%}
+.navbar-grid{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:24px;width:100%}
+.sa-nav--grid{position:sticky;top:0;z-index:50;box-shadow:0 1px 0 var(--grey-200);overflow:visible}
+.sa-nav--grid .sa-nav__link{white-space:nowrap}
+button.sa-nav__link{background:transparent;border:none;border-bottom:2px solid transparent;font:inherit;cursor:pointer;padding:8px 0}
+button.sa-nav__link:hover{border-bottom-color:var(--action)}
+.sa-skip{position:absolute;left:-9999px;top:0;background:var(--action);color:#fff;padding:10px 16px;border-radius:0 0 8px 0;z-index:1000}
+.sa-skip:focus{left:0}
+h1,h2,h3{font-family:var(--font-sans);letter-spacing:-0.02em;color:inherit}
+h1{font:600 44px/50px var(--font-sans);margin:0}
+h2{font:600 32px/40px var(--font-sans);margin:0}
+.grid-auto{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.grid-5{display:grid;grid-template-columns:repeat(5,1fr);gap:20px}
+.hero-stat{display:grid;gap:2px}
+.hero-stat b{font:700 28px/34px var(--font-mono);font-feature-settings:"lnum","cv05","calt"}
+.hero-stat span{font:400 14px/20px var(--font-sans);color:var(--ground-muted)}
+.step-ic{width:56px;height:56px;border-radius:16px;background:var(--action-soft);color:var(--action);display:flex;align-items:center;justify-content:center;flex:none}
+.step-ic svg{width:26px;height:26px}
+.auth-wrap{min-height:calc(100vh - 72px - 260px);display:flex}
+.auth-panel{flex:1;display:flex;align-items:center;justify-content:center;padding:64px 24px}
+.auth-side{flex:1;background:var(--primary-900);color:#fff;display:flex;align-items:center;justify-content:center;padding:64px;position:relative;overflow:hidden}
+
+/* --- fix: header/footer were double-padded vs. body sections, causing
+   visible left/right misalignment — .wrap now carries the only horizontal
+   padding so nav/footer content lines up exactly with page content --- */
+.sa-nav{padding:0}
+.sa-footer{padding:48px 0}
+
+/* --- fix: badges/controls placed directly inside .sa-card__body (a CSS
+   grid) were stretching to the full card width because grid's default
+   justify-items is stretch; text content is unaffected, only inline
+   controls --- */
+.sa-card__body>.sa-badge,.sa-card__body>.sa-btn,.sa-card__body>button{justify-self:start}
+
+/* --- fix: icon + text pairs rendered inline inside spans were baseline-
+   misaligned; wrap them with this utility for a centered, evenly-gapped
+   icon row --- */
+.ic-row{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
+.ic-row svg{flex:none;display:block}
+
+/* --- fix: filter checkbox/radio lists were getting the DS's default
+   "pill" selection style (entire row fills with primary color) because
+   that style is the *default* for .sa-check/.sa-radio and only specific
+   DS wrapper classes (.sa-fil/.sa-gt/.sa-bulk/.sa-opt/.sa-cmd) switch it
+   to the bare, box-only style. .chk-list replicates that same bare
+   override for plain checkbox/radio lists outside those components, so
+   only the little box/dot indicates selection — never the row background. */
+.chk-list .sa-check,.chk-list .sa-radio{min-height:32px;padding:4px 0;border-radius:0;width:auto;--cb:0px;gap:8px}
+.chk-list .sa-check::before,.chk-list .sa-radio::before{display:none}
+.chk-list .sa-check:has(input:checked),.chk-list .sa-radio:has(input:checked){color:inherit;font-weight:inherit}
+.chk-list .sa-check input{left:0;width:16px;height:16px}
+.chk-list .sa-radio input{left:0}
+.chk-list .sa-check__box{width:16px;height:16px;border-radius:4px}
+.chk-list .sa-check__box svg{width:12px;height:12px}
+.chk-list .sa-check input:checked+.sa-check__box,.chk-list .sa-check input:indeterminate+.sa-check__box{background:var(--action);border-color:var(--action);color:var(--white)}
+.chk-list .sa-radio__dot{width:16px;height:16px;border-width:1.5px}
+.chk-list .sa-radio input:checked+.sa-radio__dot{background:var(--action);border:4px solid var(--white);outline:1.5px solid var(--action);outline-offset:0}
+
+/* --- light-ground: an alternative to the dark-navy .sa-ground band, for
+   sections that want the primary brand color as a background without
+   going full dark (per feedback: "make primary color light when using
+   in background side") --- */
+.sa-ground-light{--ground:var(--primary-50);--ground-text:var(--ink);--ground-muted:var(--grey-600);--ground-border:var(--primary-200);--link-on-ground:var(--primary-700);--ring:var(--primary-300);background:var(--primary-50);color:var(--ink)}
+.sa-ground-light .hero-stat span{color:var(--grey-600)}
+
+/* --- subtle animated hero backdrop (respects reduced motion) --- */
+.hero-anim{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.hero-anim span{position:absolute;border-radius:50%;filter:blur(2px);opacity:.5;background:radial-gradient(circle,var(--primary-400),transparent 70%);animation:sa-float 14s ease-in-out infinite}
+.hero-anim span:nth-child(1){width:360px;height:360px;top:-120px;left:-80px;animation-delay:0s}
+.hero-anim span:nth-child(2){width:260px;height:260px;bottom:-100px;right:10%;background:radial-gradient(circle,var(--primary-200),transparent 70%);animation-delay:-5s}
+.hero-anim span:nth-child(3){width:180px;height:180px;top:30%;right:-60px;background:radial-gradient(circle,var(--primary-300),transparent 70%);animation-delay:-9s}
+@keyframes sa-float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(24px,-18px) scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.hero-anim span{animation:none}}
+
+/* --- SaaS-style feature cards (flat, bordered, icon top-left) --- */
+.feat-card{display:flex;flex-direction:column;gap:12px;padding:24px;border:1px solid var(--grey-200);border-radius:var(--radius-lg);background:#fff}
+.feat-card .step-ic{margin-bottom:4px}
+
+/* --- scrollable chip row, used for category strips --- */
+.chip-scroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chip-scroll::-webkit-scrollbar{display:none}
+.chip-scroll .sa-tag{flex:none}
+
+/* mega menu — full category list + quick links, opened from the navbar.
+   Pure CSS :hover/:focus-within (no onclick JS, which an embedding runtime
+   can strip) — same always-available interaction model as alibaba.com's own
+   header menus, with a fade + slide-down open animation.
+   The outer .sa-megawrap/.sa-megamenu pairing is the hit-area: it starts
+   flush at top:100% with no gap, so the mouse path from button to panel is
+   continuously "inside" the hoverable element (the visible gap is faked
+   with padding-top on the hit-area, not a real gap outside it) — this is
+   what makes the hover state reliable instead of flickering shut. */
+.sa-megawrap{position:relative}
+.sa-megamenu{position:absolute;top:100%;left:0;padding-top:12px;z-index:60;opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .16s var(--ease-out),transform .16s var(--ease-out),visibility 0s linear .16s;pointer-events:none}
+.sa-megawrap:hover .sa-megamenu,.sa-megawrap:focus-within .sa-megamenu{opacity:1;visibility:visible;transform:translateY(0);pointer-events:auto;transition:opacity .16s var(--ease-out),transform .16s var(--ease-out)}
+.sa-mega__panel{width:860px;max-width:calc(100vw - 48px);background:#fff;border:1px solid var(--grey-200);border-radius:var(--radius-xl);box-shadow:var(--shadow-lg);padding:28px;display:grid;grid-template-columns:1.6fr 1fr;gap:28px}
+.sa-mega__col-title{font:600 11px/16px var(--font-sans);text-transform:uppercase;letter-spacing:.05em;color:var(--grey-500);margin:0 0 12px}
+.sa-mega__cats{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}
+.sa-mega__cat{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--radius-md);color:var(--ink);text-decoration:none;font:500 14px/20px var(--font-sans);transition:background var(--dur-fast) var(--ease-out)}
+.sa-mega__cat:hover{background:var(--grey-50)}
+.sa-mega__cat svg{width:18px;height:18px;color:var(--action);flex:none}
+.sa-mega__cat svg:last-child{width:14px;height:14px;color:var(--grey-400);margin-left:auto}
+.sa-mega__cat-wrap{position:relative}
+.sa-mega__flyout{position:absolute;top:-14px;left:100%;padding-left:8px;z-index:65;opacity:0;visibility:hidden;transform:translateX(-4px);transition:opacity .14s var(--ease-out),transform .14s var(--ease-out),visibility 0s linear .14s;pointer-events:none}
+.sa-mega__cat-wrap:hover .sa-mega__flyout{opacity:1;visibility:visible;transform:translateX(0);pointer-events:auto;transition:opacity .14s var(--ease-out),transform .14s var(--ease-out)}
+.sa-mega__flyout-panel{width:200px;background:#fff;border:1px solid var(--grey-200);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);padding:14px;display:flex;flex-direction:column;gap:2px}
+.sa-mega__flyout-panel a{color:var(--ink);text-decoration:none;font:400 14px/20px var(--font-sans);padding:5px 4px;border-radius:var(--radius-sm)}
+.sa-mega__flyout-panel a:hover{background:var(--grey-50);color:var(--link)}
+.sa-mega__viewall{display:flex;align-items:center;gap:6px;margin-top:14px;padding-top:14px;border-top:1px solid var(--grey-100);color:var(--link);text-decoration:none;font:500 14px/20px var(--font-sans)}
+.sa-mega__side{display:grid;gap:22px;align-content:start;border-left:1px solid var(--grey-100);padding-left:28px}
+.sa-mega__group{display:grid;gap:2px}
+.sa-mega__group a{color:var(--ink);text-decoration:none;font:400 14px/20px var(--font-sans);padding:5px 0}
+.sa-mega__group a:hover{color:var(--link);text-decoration:underline}
+.sa-dropmenu{width:230px}
+.sa-dropmenu .sa-mega__panel{display:block;padding:14px;width:230px}
+.sa-dropmenu .sa-mega__group{display:flex;flex-direction:column;gap:0}
+.sa-dropmenu .sa-mega__group a{padding:8px 6px;border-radius:var(--radius-md)}
+.sa-dropmenu .sa-mega__group a:hover{background:var(--grey-50);text-decoration:none}
+
+/* --- full-rounded category pill with left icon, used in the marquee --- */
+.cat-pill{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px 0 12px;border-radius:999px;background:#fff;border:1px solid var(--grey-200);font:500 13px/18px var(--font-sans);color:var(--ink);white-space:nowrap;flex:none;box-shadow:var(--shadow-xs);transition:border-color var(--dur-fast) var(--ease-out),box-shadow var(--dur-fast) var(--ease-out)}
+.cat-pill:hover{border-color:var(--action-soft-border);box-shadow:0 4px 10px rgba(31,76,158,.08)}
+.cat-pill svg{width:16px;height:16px;color:var(--action);flex:none}
+
+/* --- auto-scrolling marquee row (category strip) --- */
+.marquee{overflow:hidden;width:100%;position:relative;padding:4px 0}
+.marquee::before,.marquee::after{content:"";position:absolute;top:0;bottom:0;width:90px;z-index:2;pointer-events:none}
+.marquee::before{left:0;background:linear-gradient(90deg,#fff,rgba(255,255,255,0))}
+.marquee::after{right:0;background:linear-gradient(270deg,#fff,rgba(255,255,255,0))}
+.marquee__track{display:flex;gap:10px;width:max-content;animation:sa-marquee 36s linear infinite}
+.marquee:hover .marquee__track{animation-play-state:paused}
+@keyframes sa-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.marquee__track{animation:none}}
+
+/* --- "Featured" ribbon, overlaid on a standout product card --- */
+.featured-wrap{position:relative}
+.featured-ribbon{position:absolute;top:12px;left:12px;z-index:2;display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:999px;background:var(--primary-900);color:#fff;font:600 12px/16px var(--font-sans);box-shadow:var(--shadow-sm)}
+.featured-ribbon svg{width:13px;height:13px}
+
+/* --- filter range inputs (price/MOQ min-max, Alibaba-style) --- */
+.range-row{display:flex;align-items:center;gap:8px}
+
+/* --- data table (spec sheets, price tiers, key/value facts) --- */
+.sa-table{width:100%;border-collapse:collapse;font:400 14px/20px var(--font-sans)}
+.sa-table th{text-align:left;font:600 11px/16px var(--font-sans);text-transform:uppercase;letter-spacing:.05em;color:var(--grey-500);padding:0 10px 8px 0;border-bottom:1px solid var(--grey-200)}
+.sa-table td{padding:11px 10px 11px 0;border-bottom:1px solid var(--grey-100);color:var(--ink);vertical-align:top}
+.sa-table th:last-child,.sa-table td:last-child{padding-right:0}
+.sa-table tr:last-child td{border-bottom:0}
+.sa-table th.num,.sa-table td.num{text-align:right}
+.sa-table td:first-child{color:var(--grey-600)}
+.sa-table tbody tr{transition:background var(--dur-fast) var(--ease-out)}
+.sa-table tbody tr:hover{background:var(--grey-50)}
+.sa-table--sm th{padding-bottom:6px}
+.sa-table--sm td{padding:7px 10px 7px 0;font-size:13px}
+.range-row .sa-input{width:0;flex:1}
+
+/* --- button row that must align by height even when one item is icon-only --- */
+.btn-row{display:flex;gap:10px;align-items:stretch}
+.btn-row>*{display:inline-flex;align-items:center}

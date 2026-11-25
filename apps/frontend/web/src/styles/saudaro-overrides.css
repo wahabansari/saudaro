@@ -77,17 +77,6 @@ button:disabled,
 .sa-check input:indeterminate + .sa-check__box svg {
   clip-path: inset(0 0 0 0);
 }
-.sa-radio__dot {
-  background: var(--white);
-  box-shadow: inset 0 0 0 10px var(--white), inset 0 0 0 10px var(--action);
-  transition: box-shadow 260ms var(--ease-pop), border-color 180ms var(--ease-pop);
-}
-.sa-radio input:checked + .sa-radio__dot {
-  background: var(--white);
-  border-width: 1px;
-  border-color: var(--action);
-  box-shadow: inset 0 0 0 4px var(--white), inset 0 0 0 10px var(--action);
-}
 @keyframes sa-check-pop {
   0% {
     transform: scale(0.85);
@@ -329,4 +318,307 @@ button:disabled,
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* Auth pages: fill the viewport height, no extra white space below the form. */
+.auth-wrap {
+  min-height: 100dvh !important;
+}
+
+/* ---------- Navigation menus, styled and animated like alibaba.com ----------
+   Mega menu ("Categories"): full-width panel under the sticky header, category list on the left, the hovered
+   category's subcategories open on the right. Small menus (Exporters, Help ...) drop down from their item.
+   Selectors start with "header.sa-nav" so they win over the per-page helmet styles. */
+@keyframes sa-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sa-flyout-in {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+header.sa-nav .sa-megawrap {
+  position: static;
+}
+header.sa-nav .sa-megawrap:has(> .sa-dropmenu) {
+  position: relative;
+}
+header.sa-nav .sa-megawrap > .sa-nav__link svg:last-child {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+header.sa-nav .sa-megawrap:hover > .sa-nav__link svg:last-child,
+header.sa-nav .sa-megawrap:focus-within > .sa-nav__link svg:last-child {
+  transform: rotate(180deg);
+}
+header.sa-nav .sa-megamenu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  padding-top: 0;
+  z-index: 60;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition: opacity 140ms ease-out, transform 140ms ease-out, visibility 0s linear 140ms;
+}
+header.sa-nav .sa-megawrap:hover > .sa-megamenu,
+header.sa-nav .sa-megawrap:focus-within > .sa-megamenu {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  pointer-events: auto;
+  transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 200ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+}
+header.sa-nav .sa-megawrap:hover > .sa-megamenu .sa-mega__cat,
+header.sa-nav .sa-megawrap:focus-within > .sa-megamenu .sa-mega__cat {
+  animation: sa-menu-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Categories panel: full width, white, hairline top border, soft shadow, no card corners. */
+header.sa-nav .sa-megamenu:not(.sa-dropmenu) .sa-mega__panel {
+  width: 100%;
+  max-width: none;
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 0;
+  padding: 12px 0 20px;
+  background: #fff;
+  border: 0;
+  border-top: 1px solid var(--grey-200);
+  border-radius: 0;
+  box-shadow: 0 16px 28px -14px rgba(26, 43, 60, 0.22);
+}
+header.sa-nav .sa-megamenu:not(.sa-dropmenu) .sa-mega__panel > div:first-child {
+  padding: 0 0 0 max(24px, calc((100vw - 1280px) / 2 + 24px));
+}
+header.sa-nav .sa-megamenu:not(.sa-dropmenu) .sa-mega__side {
+  padding: 4px 32px;
+  border-left: 0;
+}
+header.sa-nav .sa-mega__cats {
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+header.sa-nav .sa-mega__col-title {
+  font: 600 12px/18px var(--font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--grey-500);
+  margin: 0 0 8px;
+}
+header.sa-nav .sa-mega__cat {
+  padding: 9px 14px 9px 12px;
+  font: 400 14px/20px var(--font-sans);
+  color: var(--ink);
+  border-radius: 0;
+  transition: background 150ms ease-out, color 150ms ease-out;
+}
+header.sa-nav .sa-mega__cat svg:last-child {
+  color: var(--grey-400);
+}
+header.sa-nav .sa-mega__cat-wrap:hover > .sa-mega__cat,
+header.sa-nav .sa-mega__cat-wrap:focus-within > .sa-mega__cat {
+  background: var(--primary-50);
+  color: var(--action);
+}
+header.sa-nav .sa-mega__cat-wrap:hover > .sa-mega__cat svg,
+header.sa-nav .sa-mega__cat-wrap:focus-within > .sa-mega__cat svg {
+  color: var(--action);
+}
+
+/* Subcategories flyout on the right of the hovered category. */
+header.sa-nav .sa-mega__flyout {
+  top: 0;
+  left: 100%;
+  padding-left: 0;
+}
+header.sa-nav .sa-mega__cat-wrap:hover > .sa-mega__flyout,
+header.sa-nav .sa-mega__cat-wrap:focus-within > .sa-mega__flyout {
+  animation: sa-flyout-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+header.sa-nav .sa-mega__flyout-panel {
+  width: 620px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 2px 24px;
+  align-content: start;
+  min-height: 100%;
+  padding: 20px 24px 24px;
+  background: #fff;
+  border: 0;
+  border-left: 1px solid var(--grey-200);
+  border-radius: 0;
+  box-shadow: 0 16px 28px -14px rgba(26, 43, 60, 0.22);
+}
+header.sa-nav .sa-mega__flyout-panel > .sa-mega__col-title {
+  grid-column: 1 / -1;
+  font: 600 16px/24px var(--font-sans);
+  color: var(--ink);
+  margin: 0 0 8px;
+}
+header.sa-nav .sa-mega__flyout-panel > a {
+  padding: 6px 0;
+  font: 400 14px/20px var(--font-sans);
+  color: var(--grey-700);
+  border-radius: 0;
+}
+header.sa-nav .sa-mega__flyout-panel > a:hover {
+  background: none;
+  color: var(--action);
+  text-decoration: underline;
+}
+header.sa-nav .sa-mega__flyout-panel > a:last-child {
+  grid-column: 1 / -1;
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--grey-100);
+  font-weight: 600;
+}
+
+/* Small menus (Exporters, How it works, Help ...): compact card that drops from its item, like alibaba.com. */
+header.sa-nav .sa-dropmenu {
+  left: 0;
+  right: auto;
+  width: 240px;
+  padding-top: 8px;
+}
+header.sa-nav .sa-dropmenu .sa-mega__panel {
+  width: 240px;
+  display: block;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid var(--grey-200);
+  border-radius: 8px;
+  box-shadow: 0 16px 32px -12px rgba(26, 43, 60, 0.28);
+}
+header.sa-nav .sa-dropmenu .sa-mega__group a {
+  padding: 9px 12px;
+  border-radius: 6px;
+  font: 400 14px/20px var(--font-sans);
+  color: var(--ink);
+}
+header.sa-nav .sa-dropmenu .sa-mega__group a:hover {
+  background: var(--grey-50);
+  color: var(--action);
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  header.sa-nav .sa-megamenu,
+  header.sa-nav .sa-mega__flyout,
+  header.sa-nav .sa-mega__cat {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+header.sa-nav .sa-mega__cat > svg:first-child {
+  margin-left: 0;
+}
+
+header.sa-nav .sa-mega__flyout-panel {
+  min-height: 440px;
+}
+
+/* Categories menu: fixed item height, the list shows the first 10 categories, the hovered category's flyout
+   replaces the right-hand content so nothing shows through, and the panel is only as tall as its content. */
+header.sa-nav .sa-mega__cats > .sa-mega__cat-wrap {
+  height: 36px;
+}
+header.sa-nav .sa-mega__cats > .sa-mega__cat-wrap:nth-child(n + 11) {
+  display: none;
+}
+header.sa-nav .sa-mega__cat {
+  height: 36px;
+  padding: 0 14px 0 12px;
+  align-items: center;
+  box-sizing: border-box;
+}
+header.sa-nav .sa-mega__flyout-panel {
+  min-height: 0;
+}
+header.sa-nav .sa-mega__panel:has(.sa-mega__cat-wrap:hover) > .sa-mega__side {
+  visibility: hidden;
+}
+
+/* Flyout top aligned with the panel top (distance from the list start to the panel top is 79px).
+   Each row is 36px tall. */
+header.sa-nav .sa-mega__cats > .sa-mega__cat-wrap:nth-child(1) > .sa-mega__flyout { top: -79px; }
+header.sa-nav .sa-mega__cats > .sa-mega__cat-wrap:nth-child(2) > .sa-mega__flyout { top: -115px; }
+header.sa-nav .sa-mega__cats > .sa-mega__cat-wrap:nth-child(3) > .sa-mega__flyout { top: -151px; }
+header.sa-nav .sa-mega__cats > .sa-mega__cat-wrap:nth-child(4) > .sa-mega__flyout { top: -187px; }
+header.sa-nav .sa-mega__cats > .sa-mega__cat-wrap:nth-child(5) > .sa-mega__flyout { top: -223px; }
+header.sa-nav .sa-mega__cats > .sa-mega__cat-wrap:nth-child(6) > .sa-mega__flyout { top: -259px; }
+header.sa-nav .sa-mega__cats > .sa-mega__cat-wrap:nth-child(7) > .sa-mega__flyout { top: -295px; }
+header.sa-nav .sa-mega__cats > .sa-mega__cat-wrap:nth-child(8) > .sa-mega__flyout { top: -331px; }
+header.sa-nav .sa-mega__cats > .sa-mega__cat-wrap:nth-child(9) > .sa-mega__flyout { top: -367px; }
+header.sa-nav .sa-mega__cats > .sa-mega__cat-wrap:nth-child(10) > .sa-mega__flyout { top: -403px; }
+
+/* Brand logo: the mark's two arrows loop through the cargo box (same keyframes as the page loader). */
+.sa-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 0;
+}
+.sa-brand__mark {
+  flex: none;
+}
+.sa-brand__mark .a1 {
+  animation: sa-pl-r 1.8s var(--ease-pop) infinite;
+}
+.sa-brand__mark .a2 {
+  animation: sa-pl-l 1.8s var(--ease-pop) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sa-brand__mark .a1,
+  .sa-brand__mark .a2 {
+    animation: none;
+  }
+}
+
+/* Route loader: the full-screen loader fades in only after 300ms, so quick loads never flash it. */
+.sa-route-loader {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal, 50);
+  opacity: 0;
+  animation: sa-route-loader-in 200ms ease-out 300ms forwards;
+}
+.sa-route-loader .sa-pl {
+  animation: none;
+}
+@keyframes sa-route-loader-in {
+  to {
+    opacity: 1;
+  }
+}
+
+header.sa-nav .sa-brand,
+.sa-brand {
+  flex: none;
+  width: auto;
+}
+.sa-brand__mark {
+  overflow: hidden;
+}
+.sa-brand__word {
+  flex: none;
+  width: auto;
+  height: 18px;
+  max-width: none;
 }

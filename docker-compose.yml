@@ -1,7 +1,7 @@
-# SAUDARO local stack. NOT VERIFIED LOCALLY: Docker is not installed on the author's machine, so this file has
-# been written against the apps' real env schemas but never executed. Run `docker compose config` first, then
-# `docker compose up --build`. Only implemented components appear here (gateway, identity, company); services
-# are added when they exist. Redis/RabbitMQ are behind the "messaging" profile because no code consumes them yet.
+# SAUDARO local stack. Start it with `npm run stack:up` (creates .env with signing keys on first run, then runs
+# `docker compose up --build -d`). Every image builds from infrastructure/docker/Dockerfile. Only implemented
+# components appear here (gateway, identity, company). Redis/RabbitMQ are behind the "messaging" profile because
+# no code consumes them yet. Local URLs are listed in docs/LOCAL_RUN.md.
 name: saudaro
 
 x-service-env: &service-env
@@ -90,7 +90,7 @@ services:
     environment:
       <<: *service-env
       PORT: '4000'
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
       IDENTITY_SERVICE_URL: http://identity-service:4001
       COMPANY_SERVICE_URL: http://company-service:4002
       GATEWAY_SIGNING_JWK: ${GATEWAY_SIGNING_JWK:?run npm run keys:generate and set it in .env}

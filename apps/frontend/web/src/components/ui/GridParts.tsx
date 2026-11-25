@@ -41,7 +41,7 @@ export function ComboSelect({
     <Select.Root value={value} onValueChange={onValueChange}>
       <Select.Trigger {...trigger} className={clsx('sa-combo__trigger', NO_ANIMATION)}>
         <Select.Value />
-        <Icon name="chevron-down" />
+        <Icon name="chevron-down-duo" />
       </Select.Trigger>
       <Select.Portal>
         <Select.Content

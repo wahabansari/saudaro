@@ -51,7 +51,7 @@ export function Combobox({
             <span id={`${id}-v`} className={current ? undefined : 'sa-combo__ph'}>
               {current?.label ?? placeholder}
             </span>
-            <Icon name="chevron-down" size={20} />
+            <Icon name="chevron-down-duo" size={20} />
           </P.Trigger>
         </div>
         <P.Portal>

@@ -30,7 +30,11 @@
     "db:purge": "tsx scripts/db-purge.ts",
     "docs:data-dictionary": "tsx scripts/gen-data-dictionary.ts",
     "docker:up": "docker compose up -d",
-    "docker:down": "docker compose down"
+    "docker:down": "docker compose down",
+    "stack:init": "tsx scripts/init-env.ts",
+    "stack:up": "npm run stack:init && docker compose up --build -d",
+    "stack:down": "docker compose down",
+    "stack:logs": "docker compose logs -f api-gateway identity-service company-service"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
