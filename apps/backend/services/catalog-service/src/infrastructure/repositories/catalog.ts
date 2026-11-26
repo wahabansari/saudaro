@@ -198,6 +198,14 @@ function buildWhere(filter: ProductFilterQuery): { sql: string; params: unknown[
   return { sql: conditions.join(' and '), params };
 }
 
+/** Result order. Ties always fall back to the curated position, then title, so pages are stable. */
+const ORDER_BY: Record<ProductFilterQuery['sort'], string> = {
+  relevance: 'p.position, p.created_at desc, p.title',
+  'price-asc': 'base.unit_price asc, p.position, p.title',
+  'price-desc': 'base.unit_price desc, p.position, p.title',
+  'moq-asc': 'p.moq asc, p.position, p.title',
+};
+
 export async function listProducts(pool: pg.Pool, filter: ProductFilterQuery): Promise<ProductPage> {
   const where = buildWhere(filter);
   const limitIndex = where.params.length + 1;
@@ -205,7 +213,7 @@ export async function listProducts(pool: pg.Pool, filter: ProductFilterQuery): P
     `select ${CARD_SELECT}, count(*) over()::int as total
        ${CARD_FROM}
       where ${where.sql}
-      order by p.position, p.created_at desc, p.title
+      order by ${ORDER_BY[filter.sort]}
       limit $${limitIndex} offset $${limitIndex + 1}`,
     [...where.params, filter.limit, filter.offset],
   );

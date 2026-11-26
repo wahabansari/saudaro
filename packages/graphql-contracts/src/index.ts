@@ -264,6 +264,8 @@ export const typeDefs = /* GraphQL */ `
     moqMax: Float
     supplierTypes: [String!]
     minYears: Int
+    "relevance, price-asc, price-desc or moq-asc"
+    sort: String
     limit: Int
     offset: Int
   }

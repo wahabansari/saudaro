@@ -445,3 +445,45 @@ html [class*='sa-btn']:active,
 html [class*='sa-btn']:focus {
   box-shadow: none !important;
 }
+
+/* Sticky header state: SiteHeader adds .is-stuck after the first few pixels of scroll. --sc (0 at the top,
+   1 when stuck) drives the background, shadow and link colors, and is itself transitioned so they all fade together. */
+html header.sa-nav--overlay {
+  animation: none !important;
+  --sc: 0;
+  transition: --sc 0.2s ease !important;
+}
+html header.sa-nav--overlay.is-stuck {
+  --sc: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  html header.sa-nav--overlay {
+    transition: none !important;
+  }
+}
+
+/* Home header (transparent over the dark hero): once stuck it is a white bar, so links and buttons must be dark.
+   The doubled .is-stuck out-ranks the design rule that keeps ondark links white. */
+html header.sa-nav.sa-nav--ondark.is-stuck.is-stuck .sa-nav__link,
+html header.sa-nav.sa-nav--ondark.is-stuck.is-stuck .ic-row {
+  color: #425466 !important;
+}
+html header.sa-nav.sa-nav--ondark.is-stuck.is-stuck .sa-nav__link:hover {
+  color: #1f4c9e !important;
+  background: rgb(31 76 158 / 0.08) !important;
+}
+html header.sa-nav.sa-nav--ondark.is-stuck.is-stuck .sa-iconbtn {
+  color: #0f2a63 !important;
+}
+html header.sa-nav.sa-nav--ondark.is-stuck.is-stuck .sa-btn.sa-btn.sa-btn--text {
+  color: #0f2a63 !important;
+}
+html header.sa-nav.sa-nav--ondark.is-stuck.is-stuck .sa-btn:not(.sa-btn--text) {
+  background: #2a5fd6 !important;
+  color: #fff !important;
+}
+html header.sa-nav.sa-nav--ondark.is-stuck.is-stuck .sa-btn:hover {
+  background: #fff !important;
+  color: #0f2a63 !important;
+  border-color: #d5deee !important;
+}

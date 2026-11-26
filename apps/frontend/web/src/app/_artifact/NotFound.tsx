@@ -9,9 +9,6 @@ import './site.css';
 export default function NotFound() {
   return (
     <>
-      <a className="sa-skip" href="#main">
-        Skip to content
-      </a>
       <SiteHeader variant="light" />
       <main id="main">
         <div style={{ minHeight: "640px", display: "flex", alignItems: "center", justifyContent: "center", padding: "80px 24px" }}>

@@ -1,6 +1,7 @@
 'use client';
 
 import clsx from 'clsx';
+import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Icon, toIconName } from '@/icons';
 import { BrandLogo } from '@/components/ui/BrandLogo';
@@ -11,6 +12,8 @@ import { useSiteNav } from './useSiteNav';
 
 /** The Categories panel has room for this many categories (one hover state per category in the stylesheet). */
 const MAX_CATEGORIES = 20;
+/** The header turns solid (dark links, shadow) once the page has scrolled this far. */
+const STUCK_AFTER_PX = 8;
 /** Header menus that mark the page they belong to. */
 const MENU_PATHS: Record<string, string> = {
   catalog: '/catalog',
@@ -46,6 +49,15 @@ export function SiteHeader({ surface = 'public', variant = 'default' }: SiteHead
   const navigation = useNavigation();
   const pathname = usePathname();
   const companyName = useMarketplace((state) => state.profile.companyName);
+  const [stuck, setStuck] = useState(false);
+
+  // A class instead of a scroll-driven CSS animation: it behaves the same in every browser.
+  useEffect(() => {
+    const update = () => setStuck(window.scrollY > STUCK_AFTER_PX);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
 
   const menus = (navigation?.menus ?? []).filter((menu) => menu.surfaces.includes(surface));
   const categories = (navigation?.categories ?? []).slice(0, MAX_CATEGORIES);
@@ -56,7 +68,7 @@ export function SiteHeader({ surface = 'public', variant = 'default' }: SiteHead
 
   return (
     <header
-      className={clsx('sa-nav sa-nav--grid sa-nav--overlay', variant === 'ondark' && 'sa-nav--ondark', variant === 'light' && 'sa-nav--light')}
+      className={clsx('sa-nav sa-nav--grid sa-nav--overlay', variant === 'ondark' && 'sa-nav--ondark', variant === 'light' && 'sa-nav--light', stuck && 'is-stuck')}
     >
       <div className="wrap navbar-wrap navbar-grid">
         <a href="/" style={{ display: 'flex', alignItems: 'center' }}>

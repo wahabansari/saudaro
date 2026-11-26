@@ -11,9 +11,6 @@ import './site.css';
 export default function Home() {
   return (
     <>
-      <a className="sa-skip" href="#main">
-        Skip to content
-      </a>
       <SiteHeader variant="ondark" />
       <main id="main">
         <section className="mesh-hero hero-dark" style={{ padding: "0" }}>

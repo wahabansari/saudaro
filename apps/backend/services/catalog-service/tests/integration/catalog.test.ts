@@ -227,6 +227,16 @@ describe('product listing', () => {
     expect(veterans.items.every((p) => old.has(p.supplierSlug))).toBe(true);
   });
 
+  it('sorts by price and MOQ with a stable tie-break', async () => {
+    const asc = (await products('?sort=price-asc')).items.map((p) => p.price);
+    expect(asc).toEqual([...asc].sort((a, b) => a - b));
+    const desc = (await products('?sort=price-desc')).items.map((p) => p.price);
+    expect(desc).toEqual([...desc].sort((a, b) => b - a));
+    const moq = (await products('?sort=moq-asc')).items.map((p) => p.moq);
+    expect(moq).toEqual([...moq].sort((a, b) => a - b));
+    await get('/v1/products?sort=random').expect(400);
+  });
+
   it('combines filters', async () => {
     const result = await products('?category=rice-and-grains&incoterm=FOB&verifiedOnly=true&sampleOnly=true');
     expect(result.items.length).toBeGreaterThan(0);

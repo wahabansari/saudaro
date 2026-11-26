@@ -18,9 +18,6 @@ export default function Negotiation() {
 
   return (
     <>
-      <a className="sa-skip" href="#main">
-        Skip to content
-      </a>
       <SiteHeader surface="app" />
       <main id="main">
         <div className="mesh-hero page-band" style={{ padding: "96px 0 24px", position: "relative", overflow: "hidden" }}>

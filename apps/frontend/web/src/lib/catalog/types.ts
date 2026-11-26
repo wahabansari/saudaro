@@ -86,7 +86,10 @@ export interface ProductPage {
   total: number;
 }
 
+export type ProductSort = 'relevance' | 'price-asc' | 'price-desc' | 'moq-asc';
+
 export interface ProductFilter {
+  sort?: ProductSort;
   search?: string;
   categories?: string[];
   subcategories?: string[];

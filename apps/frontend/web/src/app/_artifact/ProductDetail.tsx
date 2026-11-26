@@ -10,9 +10,6 @@ import './site.css';
 export default function ProductDetail() {
   return (
     <>
-      <a className="sa-skip" href="#main">
-        Skip to content
-      </a>
       <SiteHeader />
       <main id="main" data-managed="true">
         <ProductBody />

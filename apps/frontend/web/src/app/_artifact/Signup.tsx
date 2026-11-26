@@ -40,9 +40,6 @@ export default function Signup() {
 
   return (
     <>
-      <a className="sa-skip" href="#main">
-        Skip to content
-      </a>
       <div className="auth-wrap" id="main">
         <div className="auth-panel" style={{ padding: "48px 24px" }}>
           <div style={{ width: "100%", maxWidth: "420px" }}>

@@ -39,6 +39,7 @@ interface ProductFilterArgs {
   moqMax?: number | null;
   supplierTypes?: string[] | null;
   minYears?: number | null;
+  sort?: string | null;
   limit?: number | null;
   offset?: number | null;
 }
@@ -63,6 +64,7 @@ function productQuery(filter: ProductFilterArgs | null | undefined): string {
   set('moqMax', f.moqMax);
   set('supplierType', f.supplierTypes?.join(','));
   set('minYears', f.minYears);
+  set('sort', f.sort);
   set('limit', f.limit);
   set('offset', f.offset);
   const query = params.toString();

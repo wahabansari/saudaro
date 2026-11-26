@@ -4,14 +4,28 @@ import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 
 import { useSearchParams } from 'next/navigation';
 import { Icon, toIconName } from '@/icons';
 import { ProductCardView, formatNumber } from '@/components/catalog/ProductCardView';
+import { Combobox } from '@/components/ui/Combobox';
 import { fetchCatalogFilters, fetchProducts } from '@/lib/catalog/api';
-import type { CatalogFilters, ProductCard, ProductFilter, ProductPage } from '@/lib/catalog/types';
+import type { CatalogFilters, ProductCard, ProductFilter, ProductPage, ProductSort } from '@/lib/catalog/types';
 import { useRemote } from '@/lib/catalog/useRemote';
 
 const PAGE_SIZE = 24;
 const VISIBLE_CATEGORY_COUNT = 9;
 const SEARCH_DEBOUNCE_MS = 300;
-const MOVE_MS = 380;
+const MOVE_MS = 420;
+const ENTER_MS = 380;
+const EXIT_MS = 220;
+const ENTER_STAGGER_MS = 30;
+const ENTER_STAGGER_MAX_MS = 240;
+const EASE_OUT = 'cubic-bezier(0.16, 1, 0.3, 1)';
+const NO_CARDS: ProductCard[] = [];
+
+const SORT_OPTIONS: { value: ProductSort; label: string }[] = [
+  { value: 'relevance', label: 'Best match' },
+  { value: 'price-asc', label: 'Price: low to high' },
+  { value: 'price-desc', label: 'Price: high to low' },
+  { value: 'moq-asc', label: 'MOQ: low to high' },
+];
 const SKELETON_COUNT = 6;
 
 const YEARS_OPTIONS = [
@@ -35,6 +49,7 @@ interface Filters {
   moqMax: string;
   supplierTypes: string[];
   years: number;
+  sort: ProductSort;
 }
 
 const NO_FILTERS: Filters = {
@@ -51,6 +66,7 @@ const NO_FILTERS: Filters = {
   moqMax: '',
   supplierTypes: [],
   years: 0,
+  sort: 'relevance',
 };
 
 const toggle = <T,>(list: T[], value: T): T[] =>
@@ -79,6 +95,7 @@ function toApiFilter(filters: Filters): ProductFilter {
   }
   if (filters.supplierTypes.length) filter.supplierTypes = filters.supplierTypes;
   if (filters.years > 0) filter.minYears = filters.years;
+  if (filters.sort !== 'relevance') filter.sort = filters.sort;
   return filter;
 }
 
@@ -92,45 +109,87 @@ function useDebounced<T>(value: T, delay: number): T {
   return debounced;
 }
 
+interface CardBox {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  /** A copy of the card, kept so it can fade out after the real one has left the list. */
+  node: HTMLElement;
+}
+
 /**
- * FLIP: when the result list changes, cards that stay slide from their old position to the new one
- * and new cards fade in, instead of the grid jumping.
+ * Animates the result grid when the list changes: cards that stay slide to their new position, cards that
+ * leave fade out where they were (as a copy in the ghost layer), and new cards slide up into place. The grid
+ * itself never jumps. Positions are measured against the wrapper, so scrolling does not matter.
  */
 function useFlip<T extends HTMLElement>(dependency: unknown) {
-  const containerRef = useRef<T>(null);
-  const previous = useRef(new Map<string, DOMRect>());
+  const wrapperRef = useRef<T>(null);
+  const previous = useRef(new Map<string, CardBox>());
 
   useLayoutEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
+    const wrapper = wrapperRef.current;
+    if (!wrapper) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const next = new Map<string, DOMRect>();
-    container.querySelectorAll<HTMLElement>('[data-flip]').forEach((card) => {
+    const origin = wrapper.getBoundingClientRect();
+    const next = new Map<string, CardBox>();
+    let entering = 0;
+    wrapper.querySelectorAll<HTMLElement>('[data-flip]').forEach((card) => {
       const key = card.dataset.flip ?? '';
       const rect = card.getBoundingClientRect();
-      next.set(key, rect);
-      const before = previous.current.get(key);
+      const box = { left: rect.left - origin.left, top: rect.top - origin.top, width: rect.width, height: rect.height };
+      next.set(key, { ...box, node: card.cloneNode(true) as HTMLElement });
       if (reduce || previous.current.size === 0) return;
+      const before = previous.current.get(key);
       if (before) {
-        const dx = before.left - rect.left;
-        const dy = before.top - rect.top;
+        const dx = before.left - box.left;
+        const dy = before.top - box.top;
         if (dx || dy) {
-          card.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], {
-            duration: MOVE_MS,
-            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
-          });
+          card.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: MOVE_MS, easing: EASE_OUT });
         }
       } else {
-        card.animate([{ opacity: 0, transform: 'scale(0.96)' }, { opacity: 1, transform: 'none' }], {
-          duration: MOVE_MS,
-          easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+        const delay = Math.min(entering * ENTER_STAGGER_MS, ENTER_STAGGER_MAX_MS);
+        entering += 1;
+        card.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], {
+          duration: ENTER_MS,
+          delay,
+          easing: EASE_OUT,
+          fill: 'backwards',
         });
       }
     });
+
+    const ghosts = wrapper.querySelector<HTMLElement>('[data-ghosts]');
+    if (ghosts && !reduce) {
+      previous.current.forEach((old, key) => {
+        if (next.has(key)) return;
+        const ghost = old.node;
+        ghost.removeAttribute('data-flip');
+        ghost.setAttribute('aria-hidden', 'true');
+        ghost.setAttribute('tabindex', '-1');
+        Object.assign(ghost.style, {
+          position: 'absolute',
+          left: `${old.left}px`,
+          top: `${old.top}px`,
+          width: `${old.width}px`,
+          height: `${old.height}px`,
+          margin: '0',
+        });
+        ghosts.appendChild(ghost);
+        const exit = ghost.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(0.96)' }], {
+          duration: EXIT_MS,
+          easing: 'ease-out',
+          fill: 'forwards',
+        });
+        exit.onfinish = () => ghost.remove();
+        // Animations pause in a background tab; the copy must still go away.
+        window.setTimeout(() => ghost.remove(), EXIT_MS + 200);
+      });
+    }
     previous.current = next;
   }, [dependency]);
 
-  return containerRef;
+  return wrapperRef;
 }
 
 const unslug = (slug: string): string => slug.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
@@ -186,7 +245,7 @@ function CatalogView() {
   const page = useRemote<ProductPage>(key, (signal) => fetchProducts({ ...apiFilter, limit: PAGE_SIZE }, signal));
 
   const firstPage = page.data;
-  const extra = more.key === key ? more.items : [];
+  const extra = more.key === key ? more.items : NO_CARDS;
   const items = useMemo(() => (firstPage ? [...firstPage.items, ...extra] : []), [firstPage, extra]);
   const total = firstPage?.total ?? 0;
   const gridRef = useFlip<HTMLDivElement>(items);
@@ -267,7 +326,7 @@ function CatalogView() {
           <div className="sa-card">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
               <strong>Filters</strong>
-              <button type="button" className="sa-btn sa-btn--text sa-btn--sm" onClick={() => setFilters(NO_FILTERS)}>Clear all</button>
+              <button type="button" className="sa-btn sa-btn--text sa-btn--sm" onClick={() => setFilters((current) => ({ ...NO_FILTERS, sort: current.sort }))}>Clear all</button>
             </div>
             <div className="sa-field" style={{ marginBottom: '18px' }}>
               <label className="sa-label" htmlFor="catalog-search">Search</label>
@@ -378,9 +437,18 @@ function CatalogView() {
                 </button>
               ))}
             </div>
-            <span className="sa-muted" role="status" style={{ font: '400 14px/20px var(--font-sans)' }}>
-              {firstPage ? `${formatNumber(total)} ${total === 1 ? 'result' : 'results'}` : page.loading ? 'Loading…' : ''}
-            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+              <span className="sa-muted" role="status" style={{ font: '400 14px/20px var(--font-sans)' }}>
+                {firstPage ? `${formatNumber(total)} ${total === 1 ? 'result' : 'results'}` : page.loading ? 'Loading…' : ''}
+              </span>
+              <Combobox
+                label="Sort by"
+                className="w-[200px]"
+                options={SORT_OPTIONS}
+                defaultValue="relevance"
+                onChange={(value) => update({ sort: value as ProductSort })}
+              />
+            </div>
           </div>
           {page.error && !firstPage ? (
             <div className="sa-card" role="alert" style={{ textAlign: 'center' }}>
@@ -398,14 +466,17 @@ function CatalogView() {
             <div className="sa-card" style={{ textAlign: 'center' }}>
               <strong>No products match these filters.</strong>
               <p className="sa-muted" style={{ margin: '6px 0 12px' }}>Clear a filter or search for something else.</p>
-              <button type="button" className="sa-btn sa-btn--outline sa-btn--sm" onClick={() => setFilters(NO_FILTERS)}>Clear all filters</button>
+              <button type="button" className="sa-btn sa-btn--outline sa-btn--sm" onClick={() => setFilters((current) => ({ ...NO_FILTERS, sort: current.sort }))}>Clear all filters</button>
             </div>
           ) : (
             <>
-              <div ref={gridRef} className="grid-3 bento-filter" style={{ opacity: page.loading ? 0.7 : 1, transition: 'opacity 0.15s' }}>
-                {items.map((product) => (
-                  <ProductCardView key={product.slug} product={product} flip />
-                ))}
+              <div ref={gridRef} style={{ position: 'relative' }}>
+                <div className="grid-3 bento-filter">
+                  {items.map((product) => (
+                    <ProductCardView key={product.slug} product={product} flip />
+                  ))}
+                </div>
+                <div data-ghosts aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }} />
               </div>
               {items.length < total && (
                 <div style={{ display: 'grid', justifyItems: 'center', gap: '8px', marginTop: '28px' }}>

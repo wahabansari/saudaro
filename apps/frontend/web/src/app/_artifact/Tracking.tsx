@@ -9,9 +9,6 @@ import './site.css';
 export default function Tracking() {
   return (
     <>
-      <a className="sa-skip" href="#main">
-        Skip to content
-      </a>
       <SiteHeader surface="app" />
       <main id="main">
         <div className="mesh-hero page-band" style={{ padding: "40px 0 24px" }}>

@@ -18,9 +18,6 @@ export default function ForgotPassword() {
 
   return (
     <>
-      <a className="sa-skip" href="#main">
-        Skip to content
-      </a>
       <div className="auth-wrap" id="main">
         <div className="auth-panel">
           <div style={{ width: "100%", maxWidth: "400px" }}>

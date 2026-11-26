@@ -6,6 +6,7 @@ import { z } from 'zod';
  */
 
 export const SUPPLIER_TYPES = ['Manufacturer', 'Trading company', 'Group / multi-factory'] as const;
+export const PRODUCT_SORTS = ['relevance', 'price-asc', 'price-desc', 'moq-asc'] as const;
 export const DEFAULT_PAGE_SIZE = 24;
 export const MAX_PAGE_SIZE = 48;
 
@@ -89,6 +90,7 @@ export const productFilterQuery = z.object({
   moqMin: amount.optional(),
   moqMax: amount.optional(),
   supplierType: csv.optional(),
+  sort: z.enum(PRODUCT_SORTS).default('relevance'),
   minYears: z.coerce.number().int().min(0).max(100).default(0),
   limit: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
   offset: z.coerce.number().int().min(0).max(100_000).default(0),

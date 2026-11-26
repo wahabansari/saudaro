@@ -10,9 +10,6 @@ import './site.css';
 export default function Account() {
   return (
     <>
-      <a className="sa-skip" href="#main">
-        Skip to content
-      </a>
       <SiteHeader surface="app" />
       <main id="main" data-managed="true">
         <AccountBody />
