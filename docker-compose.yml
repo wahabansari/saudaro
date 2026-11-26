@@ -44,6 +44,8 @@ services:
       IDENTITY_MIGRATOR_PASSWORD: ${IDENTITY_MIGRATOR_PASSWORD:-identity_migrator_dev_pass}
       COMPANY_SVC_PASSWORD: ${COMPANY_SVC_PASSWORD:-company_svc_dev_pass}
       COMPANY_MIGRATOR_PASSWORD: ${COMPANY_MIGRATOR_PASSWORD:-company_migrator_dev_pass}
+      CATALOG_SVC_PASSWORD: ${CATALOG_SVC_PASSWORD:-catalog_svc_dev_pass}
+      CATALOG_MIGRATOR_PASSWORD: ${CATALOG_MIGRATOR_PASSWORD:-catalog_migrator_dev_pass}
     restart: 'no'
 
   identity-service:
@@ -80,6 +82,22 @@ services:
       AUTH_PUBLIC_JWKS: ${AUTH_PUBLIC_JWKS:?run npm run keys:generate and set it in .env}
     ports: ['127.0.0.1:4002:4002']
 
+  catalog-service:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile
+      target: runtime
+      args: { SERVICE: catalog-service }
+    restart: unless-stopped
+    depends_on:
+      db-init: { condition: service_completed_successfully }
+    environment:
+      <<: *service-env
+      PORT: '4003'
+      DATABASE_URL: postgres://catalog_svc:${CATALOG_SVC_PASSWORD:-catalog_svc_dev_pass}@postgres:5432/${POSTGRES_DB:-saudaro_marketplace}
+      AUTH_PUBLIC_JWKS: ${AUTH_PUBLIC_JWKS:?run npm run keys:generate and set it in .env}
+    ports: ['127.0.0.1:4003:4003']
+
   api-gateway:
     build:
       context: .
@@ -93,6 +111,7 @@ services:
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
       IDENTITY_SERVICE_URL: http://identity-service:4001
       COMPANY_SERVICE_URL: http://company-service:4002
+      CATALOG_SERVICE_URL: http://catalog-service:4003
       GATEWAY_SIGNING_JWK: ${GATEWAY_SIGNING_JWK:?run npm run keys:generate and set it in .env}
       AUTH_PUBLIC_JWKS: ${AUTH_PUBLIC_JWKS:?run npm run keys:generate and set it in .env}
     ports: ['127.0.0.1:4000:4000']

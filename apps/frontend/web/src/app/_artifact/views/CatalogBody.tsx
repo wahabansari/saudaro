@@ -1,113 +1,233 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { Icon } from '@/icons';
-import { Combobox } from '@/components/ui/Combobox';
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Icon, toIconName } from '@/icons';
+import { ProductCardView, formatNumber } from '@/components/catalog/ProductCardView';
+import { fetchCatalogFilters, fetchProducts } from '@/lib/catalog/api';
+import type { CatalogFilters, ProductCard, ProductFilter, ProductPage } from '@/lib/catalog/types';
+import { useRemote } from '@/lib/catalog/useRemote';
 
-type Product = {
-  slug: string;
-  title: string;
-  supplier: string;
-  location: string;
-  category: string;
-  verifiedLevels: number | null;
-  price: number;
-  currency: string;
-  unit: string;
-  moq: number;
-  moqUnit: string;
-  incoterm: string;
-  documents: number;
-};
+const PAGE_SIZE = 24;
+const VISIBLE_CATEGORY_COUNT = 9;
+const SEARCH_DEBOUNCE_MS = 300;
+const MOVE_MS = 380;
+const SKELETON_COUNT = 6;
 
-const PRODUCTS: Product[] = [
-  { slug: 'basmati-rice-1121-steam', title: 'Basmati Rice 1121 Steam', supplier: 'Al Noor Foods', location: 'Lahore, Pakistan', category: 'Rice & Grains', verifiedLevels: 4, price: 1180, currency: 'USD', unit: 'MT', moq: 25, moqUnit: 'MT', incoterm: 'FOB', documents: 8 },
-  { slug: 'himalayan-pink-salt-fine', title: 'Himalayan Pink Salt, fine', supplier: 'Khyber Minerals', location: 'Peshawar, Pakistan', category: 'Spices & Herbs', verifiedLevels: 3, price: 310, currency: 'USD', unit: 'MT', moq: 20, moqUnit: 'MT', incoterm: 'CIF', documents: 6 },
-  { slug: 'cotton-denim-fabric-12oz', title: 'Cotton Denim Fabric 12oz', supplier: 'Faisal Textiles', location: 'Faisalabad, Pakistan', category: 'Textiles & Apparel', verifiedLevels: null, price: 4.2, currency: 'USD', unit: 'm', moq: 2000, moqUnit: 'm', incoterm: 'EXW', documents: 5 },
-  { slug: 'surgical-nitrile-gloves', title: 'Surgical Nitrile Gloves', supplier: 'MedSupply Co', location: 'Karachi, Pakistan', category: 'Pharma & Medical Supplies', verifiedLevels: 4, price: 18, currency: 'USD', unit: 'box', moq: 500, moqUnit: 'boxes', incoterm: 'FOB', documents: 9 },
-  { slug: 'sella-parboiled-rice', title: 'Sella Parboiled Rice', supplier: 'Al Noor Foods', location: 'Lahore, Pakistan', category: 'Rice & Grains', verifiedLevels: 4, price: 960, currency: 'USD', unit: 'MT', moq: 25, moqUnit: 'MT', incoterm: 'FOB', documents: 7 },
-  { slug: 'red-chilli-powder-20k-shu', title: 'Red Chilli Powder, 20K SHU', supplier: 'Spice Route Exports', location: 'Multan, Pakistan', category: 'Spices & Herbs', verifiedLevels: null, price: 2150, currency: 'USD', unit: 'MT', moq: 5, moqUnit: 'MT', incoterm: 'FOB', documents: 4 },
-  { slug: 'long-grain-white-rice-5', title: 'Long Grain White Rice 5%', supplier: 'Al Noor Foods', location: 'Lahore, Pakistan', category: 'Rice & Grains', verifiedLevels: 4, price: 890, currency: 'USD', unit: 'MT', moq: 25, moqUnit: 'MT', incoterm: 'CIF', documents: 8 },
-  { slug: 'cumin-seeds-machine-cleaned', title: 'Cumin Seeds, machine cleaned', supplier: 'Spice Route Exports', location: 'Multan, Pakistan', category: 'Spices & Herbs', verifiedLevels: 2, price: 3400, currency: 'USD', unit: 'MT', moq: 2, moqUnit: 'MT', incoterm: 'FOB', documents: 5 },
-  { slug: 'rock-salt-lamps-assorted', title: 'Rock Salt Lamps, assorted', supplier: 'Khyber Minerals', location: 'Peshawar, Pakistan', category: 'Furniture & Home Decor', verifiedLevels: 3, price: 1.1, currency: 'USD', unit: 'pc', moq: 5000, moqUnit: 'pcs', incoterm: 'FOB', documents: 3 },
-  { slug: 'brown-basmati-rice-organic', title: 'Brown Basmati Rice, organic', supplier: 'Al Noor Foods', location: 'Lahore, Pakistan', category: 'Rice & Grains', verifiedLevels: 4, price: 1340, currency: 'USD', unit: 'MT', moq: 10, moqUnit: 'MT', incoterm: 'CIF', documents: 9 },
-  { slug: 'turmeric-powder-3-curcumin', title: 'Turmeric Powder, 3% curcumin', supplier: 'Spice Route Exports', location: 'Multan, Pakistan', category: 'Spices & Herbs', verifiedLevels: 3, price: 1980, currency: 'USD', unit: 'MT', moq: 3, moqUnit: 'MT', incoterm: 'FOB', documents: 5 },
-  { slug: 'woven-cotton-poplin-fabric', title: 'Woven Cotton Poplin Fabric', supplier: 'Faisal Textiles', location: 'Faisalabad, Pakistan', category: 'Textiles & Apparel', verifiedLevels: 4, price: 3.6, currency: 'USD', unit: 'm', moq: 1500, moqUnit: 'm', incoterm: 'FOB', documents: 6 },
+const YEARS_OPTIONS = [
+  { label: 'Any', years: 0 },
+  { label: '1+ years', years: 1 },
+  { label: '3+ years', years: 3 },
+  { label: '5+ years', years: 5 },
 ];
 
-const CATEGORIES = [
-  'Rice & Grains', 'Spices & Herbs', 'Textiles & Apparel', 'Leather & Footwear', 'Pharma & Medical Supplies',
-  'Construction Materials', 'Industrial Machinery', 'Chemicals', 'Packaging & Printing', 'Furniture & Home Decor',
-  'Beauty & Personal Care', 'Consumer Electronics', 'Automotive & Transportation', 'Sports & Entertainment',
-  'Toys & Hobbies', 'Jewelry & Accessories', 'Metals & Minerals', 'Agriculture & Fresh Produce',
-  'Energy & Renewables', 'Office & Stationery',
-];
-const VISIBLE_CATEGORY_COUNT = 8;
-const INCOTERMS = ['Any', 'FOB', 'CIF', 'CFR', 'EXW', 'DAP'];
-const SORT_OPTIONS = ['Best match', 'Price: low to high', 'Price: high to low', 'MOQ: low to high'];
-const DEFAULT_SORT = 'Best match';
-
-type Filters = {
+interface Filters {
   query: string;
   categories: string[];
+  subcategories: string[];
   incoterm: string;
   verifiedOnly: boolean;
+  sampleOnly: boolean;
+  documentsOnly: boolean;
   priceMin: string;
   priceMax: string;
+  moqMin: string;
   moqMax: string;
+  supplierTypes: string[];
+  years: number;
+}
+
+const NO_FILTERS: Filters = {
+  query: '',
+  categories: [],
+  subcategories: [],
+  incoterm: '',
+  verifiedOnly: false,
+  sampleOnly: false,
+  documentsOnly: false,
+  priceMin: '',
+  priceMax: '',
+  moqMin: '',
+  moqMax: '',
+  supplierTypes: [],
+  years: 0,
 };
 
-const NO_FILTERS: Filters = { query: '', categories: [], incoterm: 'Any', verifiedOnly: false, priceMin: '', priceMax: '', moqMax: '' };
+const toggle = <T,>(list: T[], value: T): T[] =>
+  list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
 
-function toggle(list: string[], value: string) {
-  return list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
+const amount = (text: string): number | undefined => {
+  const value = Number(text);
+  return text.trim() !== '' && Number.isFinite(value) && value >= 0 ? value : undefined;
+};
+
+/** The API filter for the current sidebar state (empty fields are left out). */
+function toApiFilter(filters: Filters): ProductFilter {
+  const filter: ProductFilter = {};
+  const search = filters.query.trim();
+  if (search) filter.search = search;
+  if (filters.categories.length) filter.categories = filters.categories;
+  if (filters.subcategories.length) filter.subcategories = filters.subcategories;
+  if (filters.incoterm) filter.incoterm = filters.incoterm;
+  if (filters.verifiedOnly) filter.verifiedOnly = true;
+  if (filters.sampleOnly) filter.sampleOnly = true;
+  if (filters.documentsOnly) filter.documentsOnly = true;
+  const ranges = { priceMin: filters.priceMin, priceMax: filters.priceMax, moqMin: filters.moqMin, moqMax: filters.moqMax };
+  for (const [key, text] of Object.entries(ranges)) {
+    const value = amount(text);
+    if (value !== undefined) filter[key as 'priceMin' | 'priceMax' | 'moqMin' | 'moqMax'] = value;
+  }
+  if (filters.supplierTypes.length) filter.supplierTypes = filters.supplierTypes;
+  if (filters.years > 0) filter.minYears = filters.years;
+  return filter;
 }
 
-function matches(product: Product, filters: Filters) {
-  const needle = filters.query.trim().toLowerCase();
-  if (needle && !`${product.title} ${product.supplier}`.toLowerCase().includes(needle)) return false;
-  if (filters.categories.length && !filters.categories.includes(product.category)) return false;
-  if (filters.incoterm !== 'Any' && product.incoterm !== filters.incoterm) return false;
-  if (filters.verifiedOnly && product.verifiedLevels === null) return false;
-  if (filters.priceMin && product.price < Number(filters.priceMin)) return false;
-  if (filters.priceMax && product.price > Number(filters.priceMax)) return false;
-  if (filters.moqMax && product.moq > Number(filters.moqMax)) return false;
-  return true;
+/** Text typed in the sidebar reaches the API only after the user pauses. */
+function useDebounced<T>(value: T, delay: number): T {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebounced(value), delay);
+    return () => window.clearTimeout(timer);
+  }, [value, delay]);
+  return debounced;
 }
 
-function sortProducts(list: Product[], sort: string) {
-  if (sort === 'Price: low to high') return [...list].sort((a, b) => a.price - b.price);
-  if (sort === 'Price: high to low') return [...list].sort((a, b) => b.price - a.price);
-  if (sort === 'MOQ: low to high') return [...list].sort((a, b) => a.moq - b.moq);
-  return list;
+/**
+ * FLIP: when the result list changes, cards that stay slide from their old position to the new one
+ * and new cards fade in, instead of the grid jumping.
+ */
+function useFlip<T extends HTMLElement>(dependency: unknown) {
+  const containerRef = useRef<T>(null);
+  const previous = useRef(new Map<string, DOMRect>());
+
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const next = new Map<string, DOMRect>();
+    container.querySelectorAll<HTMLElement>('[data-flip]').forEach((card) => {
+      const key = card.dataset.flip ?? '';
+      const rect = card.getBoundingClientRect();
+      next.set(key, rect);
+      const before = previous.current.get(key);
+      if (reduce || previous.current.size === 0) return;
+      if (before) {
+        const dx = before.left - rect.left;
+        const dy = before.top - rect.top;
+        if (dx || dy) {
+          card.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], {
+            duration: MOVE_MS,
+            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+          });
+        }
+      } else {
+        card.animate([{ opacity: 0, transform: 'scale(0.96)' }, { opacity: 1, transform: 'none' }], {
+          duration: MOVE_MS,
+          easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+        });
+      }
+    });
+    previous.current = next;
+  }, [dependency]);
+
+  return containerRef;
 }
+
+const unslug = (slug: string): string => slug.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
 
 export function CatalogBody() {
-  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
-  const [sort, setSort] = useState(DEFAULT_SORT);
-  const [view, setView] = useState<'grid' | 'list'>('grid');
+  // useSearchParams needs a Suspense boundary so the rest of the page can be prerendered.
+  return (
+    <Suspense fallback={null}>
+      <CatalogView />
+    </Suspense>
+  );
+}
+
+function CatalogView() {
+  const params = useSearchParams();
+  const categoryParam = params.get('category');
+  const subParam = params.get('sub');
+  const searchParam = params.get('q');
+
+  const [filters, setFilters] = useState<Filters>(() => ({
+    ...NO_FILTERS,
+    query: searchParam ?? '',
+    categories: categoryParam ? [categoryParam] : [],
+    subcategories: subParam ? [subParam] : [],
+  }));
   const [showAllCategories, setShowAllCategories] = useState(false);
+  const [more, setMore] = useState<{ key: string; items: ProductCard[] }>({ key: '', items: [] });
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [moreError, setMoreError] = useState<string | null>(null);
 
   const update = (patch: Partial<Filters>) => setFilters((current) => ({ ...current, ...patch }));
-  const visible = useMemo(
-    () => sortProducts(PRODUCTS.filter((product) => matches(product, filters)), sort),
-    [filters, sort],
-  );
-  const categoryList = showAllCategories ? CATEGORIES : CATEGORIES.slice(0, VISIBLE_CATEGORY_COUNT);
+
+  // The header menus link here with ?category= (and ?sub=); follow them when the page is already open.
+  const firstParams = useRef(true);
+  useEffect(() => {
+    if (firstParams.current) {
+      firstParams.current = false;
+      return;
+    }
+    setFilters((current) => ({
+      ...current,
+      categories: categoryParam ? [categoryParam] : [],
+      subcategories: subParam ? [subParam] : [],
+      query: searchParam ?? current.query,
+    }));
+  }, [categoryParam, subParam, searchParam]);
+
+  const applied = useDebounced(filters, SEARCH_DEBOUNCE_MS);
+  const apiFilter = useMemo(() => toApiFilter(applied), [applied]);
+  const key = JSON.stringify(apiFilter);
+
+  const facets = useRemote<CatalogFilters>('filters', (signal) => fetchCatalogFilters(signal));
+  const page = useRemote<ProductPage>(key, (signal) => fetchProducts({ ...apiFilter, limit: PAGE_SIZE }, signal));
+
+  const firstPage = page.data;
+  const extra = more.key === key ? more.items : [];
+  const items = useMemo(() => (firstPage ? [...firstPage.items, ...extra] : []), [firstPage, extra]);
+  const total = firstPage?.total ?? 0;
+  const gridRef = useFlip<HTMLDivElement>(items);
+
+  const loadMore = async () => {
+    setLoadingMore(true);
+    setMoreError(null);
+    try {
+      const next = await fetchProducts({ ...apiFilter, limit: PAGE_SIZE, offset: items.length });
+      setMore({ key, items: [...extra, ...next.items] });
+    } catch (cause) {
+      setMoreError(cause instanceof Error ? cause.message : 'Could not load more products.');
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
+  const categories = facets.data?.categories ?? [];
+  const categoryName = (slug: string) => categories.find((c) => c.slug === slug)?.name ?? unslug(slug);
+  const categoryList = showAllCategories ? categories : categories.slice(0, VISIBLE_CATEGORY_COUNT);
+  const hiddenCategories = Math.max(0, categories.length - VISIBLE_CATEGORY_COUNT);
+  const incotermName = (code: string) => facets.data?.incoterms.find((i) => i.code === code)?.name.split(' · ')[0] ?? code;
   const activeChips = [
-    ...filters.categories.map((value) => ({
-      key: `c-${value}`,
-      label: value,
-      clear: () => update({ categories: filters.categories.filter((item) => item !== value) }),
-    })),
-    ...(filters.incoterm !== 'Any' ? [{ key: 'incoterm', label: filters.incoterm, clear: () => update({ incoterm: 'Any' }) }] : []),
+    ...filters.categories.map((value) => ({ key: `c-${value}`, label: categoryName(value), clear: () => update({ categories: filters.categories.filter((item) => item !== value) }) })),
+    ...filters.subcategories.map((value) => ({ key: `s-${value}`, label: unslug(value), clear: () => update({ subcategories: filters.subcategories.filter((item) => item !== value) }) })),
+    ...(filters.incoterm ? [{ key: 'incoterm', label: incotermName(filters.incoterm), clear: () => update({ incoterm: '' }) }] : []),
     ...(filters.verifiedOnly ? [{ key: 'verified', label: 'Verified only', clear: () => update({ verifiedOnly: false }) }] : []),
+    ...(filters.sampleOnly ? [{ key: 'sample', label: 'Sample available', clear: () => update({ sampleOnly: false }) }] : []),
+    ...(filters.documentsOnly ? [{ key: 'documents', label: 'Documents on file', clear: () => update({ documentsOnly: false }) }] : []),
+    ...filters.supplierTypes.map((value) => ({ key: `t-${value}`, label: value, clear: () => update({ supplierTypes: filters.supplierTypes.filter((item) => item !== value) }) })),
   ];
 
   return (
     <>
-      <div style={{ padding: '24px 0 20px', background: '#fff', borderBottom: '1px solid var(--grey-200)' }}>
-        <div className="wrap" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '16px', flexWrap: 'wrap' }}>
+      <div className="mesh-hero page-band" style={{ padding: '32px 0 24px' }}>
+        <div className="mesh">
+          <i />
+          <i />
+          <i />
+        </div>
+        <div className="wrap" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '24px', flexWrap: 'wrap' }}>
           <div>
             <nav aria-label="Breadcrumb">
               <ol className="sa-crumb">
@@ -115,9 +235,11 @@ export function CatalogBody() {
                 <li aria-current="page">Catalog</li>
               </ol>
             </nav>
-            <h1 style={{ fontSize: '30px', marginTop: '6px' }}>Catalog</h1>
-            <p className="sa-muted" style={{ margin: '4px 0 0', font: '400 15px/22px var(--font-sans)' }}>
-              {`${PRODUCTS.length} products shown from verified exporters.`}
+            <h1 style={{ fontSize: '34px', marginTop: '8px' }}>Catalog</h1>
+            <p className="sa-muted" style={{ margin: '8px 0 0', font: '400 16px/24px var(--font-sans)' }}>
+              {facets.data
+                ? `${formatNumber(facets.data.totalProducts)} products from verified exporters across ${categories.length} categories.`
+                : 'Products from verified exporters.'}
             </p>
           </div>
           <a className="sa-btn" href="/rfqs/new">
@@ -126,125 +248,174 @@ export function CatalogBody() {
           </a>
         </div>
       </div>
-      <div className="chip-scroll wrap" style={{ padding: '12px 24px' }}>
-        {CATEGORIES.slice(0, 12).map((category) => (
+      <div className="chip-scroll wrap" style={{ padding: '16px 24px' }}>
+        {categories.map((category) => (
           <button
-            key={category}
+            key={category.slug}
             type="button"
             className="sa-tag"
-            aria-pressed={filters.categories.includes(category)}
-            onClick={() => update({ categories: toggle(filters.categories, category) })}
+            aria-pressed={filters.categories.includes(category.slug)}
+            onClick={() => update({ categories: toggle(filters.categories, category.slug), subcategories: [] })}
           >
-            {category}
+            <Icon name={toIconName(category.icon)} size={20} />
+            {category.name}
           </button>
         ))}
       </div>
-      <div className="wrap" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,260px) minmax(0,1fr)', gap: '24px', padding: '16px 0 64px' }}>
-        <aside style={{ display: 'grid', gap: '14px', alignSelf: 'start', position: 'sticky', top: '24px' }}>
-          <div className="sa-card !p-4">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+      <div className="wrap" style={{ display: 'grid', gridTemplateColumns: '300px 1fr', gap: '32px', padding: '32px 0 80px' }}>
+        <aside style={{ display: 'grid', gap: '20px', alignSelf: 'start', position: 'sticky', top: '24px' }}>
+          <div className="sa-card">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
               <strong>Filters</strong>
               <button type="button" className="sa-btn sa-btn--text sa-btn--sm" onClick={() => setFilters(NO_FILTERS)}>Clear all</button>
             </div>
-            <div className="sa-field" style={{ marginBottom: '12px' }}>
+            <div className="sa-field" style={{ marginBottom: '18px' }}>
               <label className="sa-label" htmlFor="catalog-search">Search</label>
               <div className="sa-inputwrap">
                 <Icon name="search" size={20} />
                 <input
                   id="catalog-search"
                   className="sa-input sa-input--icon"
-                  placeholder="Search products or supplier"
+                  placeholder="Search products or HS code"
                   value={filters.query}
                   onChange={(event) => update({ query: event.target.value })}
                 />
               </div>
             </div>
-            <div className="chk-list" style={{ display: 'grid', gap: '2px' }}>
-              <strong style={{ font: '600 14px/20px var(--font-sans)', marginBottom: '4px' }}>Category</strong>
+            <div className="chk-list" style={{ display: 'grid', gap: '4px', marginBottom: '6px' }}>
+              <strong style={{ font: '600 14px/20px var(--font-sans)', marginBottom: '6px' }}>Category</strong>
               {categoryList.map((category) => (
-                <label key={category} className="sa-check">
-                  <input type="checkbox" checked={filters.categories.includes(category)} onChange={() => update({ categories: toggle(filters.categories, category) })} />
+                <label key={category.slug} className="sa-check">
+                  <input type="checkbox" checked={filters.categories.includes(category.slug)} onChange={() => update({ categories: toggle(filters.categories, category.slug), subcategories: [] })} />
                   <span className="sa-check__box"><Icon name="check" size={20} /></span>
-                  {category}
+                  {category.name}
+                  <span className="sa-muted sa-mono" style={{ marginLeft: 'auto' }}>{category.productCount}</span>
                 </label>
               ))}
-              <button type="button" className="sa-btn sa-btn--text sa-btn--sm" style={{ justifySelf: 'start' }} onClick={() => setShowAllCategories((open) => !open)}>
-                {showAllCategories ? 'Show fewer categories' : `+${CATEGORIES.length - VISIBLE_CATEGORY_COUNT} more categories`}
+            </div>
+            {hiddenCategories > 0 && (
+              <button type="button" className="sa-btn sa-btn--text sa-btn--sm" style={{ paddingLeft: 0, marginBottom: '16px' }} onClick={() => setShowAllCategories((open) => !open)}>
+                {showAllCategories ? 'Show fewer categories' : `+${hiddenCategories} more categories`}
+                <Icon name="chevron-down-duo" size={20} />
               </button>
-            </div>
-          </div>
-          <div className="sa-card !p-4">
-            <strong style={{ display: 'block', marginBottom: '8px' }}>Incoterm</strong>
-            <div className="chk-list" style={{ display: 'grid', gap: '2px' }}>
-              {INCOTERMS.map((term) => (
-                <label key={term} className="sa-radio">
-                  <input type="radio" name="incoterm" checked={filters.incoterm === term} onChange={() => update({ incoterm: term })} />
+            )}
+            <div style={{ borderTop: '1px solid var(--grey-100)', margin: '0 0 16px' }} />
+            <div className="chk-list" style={{ display: 'grid', gap: '4px', marginBottom: '16px' }}>
+              <strong style={{ font: '600 14px/20px var(--font-sans)', marginBottom: '6px' }}>Incoterm</strong>
+              <label className="sa-radio">
+                <input type="radio" name="inc" checked={filters.incoterm === ''} onChange={() => update({ incoterm: '' })} />
+                <span className="sa-radio__dot" />
+                Any incoterm
+              </label>
+              {(facets.data?.incoterms ?? []).map((term) => (
+                <label key={term.code} className="sa-radio">
+                  <input type="radio" name="inc" checked={filters.incoterm === term.code} onChange={() => update({ incoterm: term.code })} />
                   <span className="sa-radio__dot" />
-                  {term}
+                  {term.name}
+                  <span className="sa-muted sa-mono" style={{ marginLeft: 'auto' }}>{term.productCount}</span>
                 </label>
               ))}
             </div>
+            <div style={{ borderTop: '1px solid var(--grey-100)', margin: '0 0 16px' }} />
+            <RangeField title="Price per unit (USD)" min={filters.priceMin} max={filters.priceMax} onMin={(value) => update({ priceMin: value })} onMax={(value) => update({ priceMax: value })} />
+            <RangeField title="Minimum order quantity" min={filters.moqMin} max={filters.moqMax} onMin={(value) => update({ moqMin: value })} onMax={(value) => update({ moqMax: value })} />
+            <div style={{ borderTop: '1px solid var(--grey-100)', margin: '0 0 16px' }} />
+            <div className="chk-list" style={{ display: 'grid', gap: '4px', marginBottom: '16px' }}>
+              <strong style={{ font: '600 14px/20px var(--font-sans)', marginBottom: '6px' }}>Supplier type</strong>
+              {(facets.data?.supplierTypes ?? []).map((type) => (
+                <label key={type.value} className="sa-check">
+                  <input type="checkbox" checked={filters.supplierTypes.includes(type.value)} onChange={() => update({ supplierTypes: toggle(filters.supplierTypes, type.value) })} />
+                  <span className="sa-check__box"><Icon name="check" size={20} /></span>
+                  {type.value}
+                  <span className="sa-muted sa-mono" style={{ marginLeft: 'auto' }}>{type.productCount}</span>
+                </label>
+              ))}
+            </div>
+            <div className="chk-list" style={{ display: 'grid', gap: '4px', marginBottom: '16px' }}>
+              <strong style={{ font: '600 14px/20px var(--font-sans)', marginBottom: '6px' }}>Years in business</strong>
+              {YEARS_OPTIONS.map((option) => (
+                <label key={option.label} className="sa-radio">
+                  <input type="radio" name="yrs" checked={filters.years === option.years} onChange={() => update({ years: option.years })} />
+                  <span className="sa-radio__dot" />
+                  {option.label}
+                </label>
+              ))}
+            </div>
+            <div style={{ display: 'grid', gap: '10px' }}>
+              <strong style={{ font: '600 14px/20px var(--font-sans)' }}>Trust &amp; samples</strong>
+              <label className="sa-switch">
+                <input type="checkbox" role="switch" checked={filters.verifiedOnly} onChange={(event) => update({ verifiedOnly: event.target.checked })} />
+                <span className="sa-switch__track" />
+                Verified exporters only
+              </label>
+              <label className="sa-switch">
+                <input type="checkbox" role="switch" checked={filters.sampleOnly} onChange={(event) => update({ sampleOnly: event.target.checked })} />
+                <span className="sa-switch__track" />
+                Sample available
+              </label>
+              <label className="sa-switch">
+                <input type="checkbox" role="switch" checked={filters.documentsOnly} onChange={(event) => update({ documentsOnly: event.target.checked })} />
+                <span className="sa-switch__track" />
+                Trade documents on file
+              </label>
+            </div>
           </div>
-          <div className="sa-card !p-4 chk-list" style={{ display: 'grid', gap: '10px' }}>
-            <label className="sa-check">
-              <input type="checkbox" checked={filters.verifiedOnly} onChange={(event) => update({ verifiedOnly: event.target.checked })} />
-              <span className="sa-check__box"><Icon name="check" size={20} /></span>
-              Verified exporters only
-            </label>
-            <div className="sa-field">
-              <label className="sa-label" htmlFor="price-min">Price (USD)</label>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-                <input id="price-min" className="sa-input" inputMode="decimal" placeholder="Min" value={filters.priceMin} onChange={(event) => update({ priceMin: event.target.value })} />
-                <input className="sa-input" inputMode="decimal" placeholder="Max" aria-label="Maximum price" value={filters.priceMax} onChange={(event) => update({ priceMax: event.target.value })} />
-              </div>
-            </div>
-            <div className="sa-field">
-              <label className="sa-label" htmlFor="moq-max">Maximum MOQ</label>
-              <input id="moq-max" className="sa-input" inputMode="numeric" placeholder="Any" value={filters.moqMax} onChange={(event) => update({ moqMax: event.target.value })} />
-            </div>
+          <div className="sa-card" style={{ background: 'var(--action-soft)', borderColor: 'var(--primary-200)' }}>
+            <strong style={{ font: '600 15px/22px var(--font-sans)' }}>Can&rsquo;t find it?</strong>
+            <p className="sa-muted" style={{ margin: '6px 0 14px', font: '400 14px/20px var(--font-sans)' }}>
+              Post an RFQ and let verified exporters come to you.
+            </p>
+            <a className="sa-btn sa-btn--sm" href="/rfqs/new">Post an RFQ</a>
           </div>
         </aside>
-        <section aria-label="Results" style={{ display: 'grid', gap: '14px', minWidth: 0 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+        <section aria-label="Results" aria-busy={page.loading} style={{ minWidth: 0 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
               {activeChips.map((chip) => (
                 <button key={chip.key} type="button" className="sa-chip" aria-pressed="true" onClick={chip.clear}>
-                  <Icon name="x" size={16} />
+                  <Icon name="check" size={20} />
                   {chip.label}
                 </button>
               ))}
             </div>
-            <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-              <span className="sa-muted" style={{ font: '400 14px/20px var(--font-sans)' }}>{`${visible.length} results`}</span>
-              <Combobox
-                label="Sort by"
-                className="w-[190px] [&>label]:sr-only"
-                options={SORT_OPTIONS.map((option) => ({ value: option, label: option }))}
-                defaultValue={DEFAULT_SORT}
-                onChange={setSort}
-              />
-              <div className="sa-btngroup" role="group" aria-label="View">
-                <button type="button" className="sa-btn sa-btn--outline sa-btn--sm" aria-label="Grid view" aria-pressed={view === 'grid'} onClick={() => setView('grid')}>
-                  <Icon name="columns" size={20} />
-                </button>
-                <button type="button" className="sa-btn sa-btn--outline sa-btn--sm" aria-label="List view" aria-pressed={view === 'list'} onClick={() => setView('list')}>
-                  <Icon name="rows" size={20} />
-                </button>
-              </div>
-            </div>
+            <span className="sa-muted" role="status" style={{ font: '400 14px/20px var(--font-sans)' }}>
+              {firstPage ? `${formatNumber(total)} ${total === 1 ? 'result' : 'results'}` : page.loading ? 'Loading…' : ''}
+            </span>
           </div>
-          {visible.length === 0 ? (
+          {page.error && !firstPage ? (
+            <div className="sa-card" role="alert" style={{ textAlign: 'center' }}>
+              <strong>The catalog could not be loaded.</strong>
+              <p className="sa-muted" style={{ margin: '6px 0 12px' }}>{page.error}</p>
+              <button type="button" className="sa-btn sa-btn--outline sa-btn--sm" onClick={page.reload}>Try again</button>
+            </div>
+          ) : !firstPage ? (
+            <div className="grid-3 bento-filter" aria-hidden="true">
+              {Array.from({ length: SKELETON_COUNT }, (_, index) => (
+                <div key={index} className="sa-card sa-card--flush pc" style={{ minHeight: '280px', opacity: 0.5 }} />
+              ))}
+            </div>
+          ) : items.length === 0 ? (
             <div className="sa-card" style={{ textAlign: 'center' }}>
               <strong>No products match these filters.</strong>
               <p className="sa-muted" style={{ margin: '6px 0 12px' }}>Clear a filter or search for something else.</p>
               <button type="button" className="sa-btn sa-btn--outline sa-btn--sm" onClick={() => setFilters(NO_FILTERS)}>Clear all filters</button>
             </div>
           ) : (
-            <div style={{ display: 'grid', gap: '16px', gridTemplateColumns: view === 'grid' ? 'repeat(auto-fill, minmax(230px, 1fr))' : '1fr' }}>
-              {visible.map((product) => (
-                <ProductCard key={product.slug} product={product} />
-              ))}
-            </div>
+            <>
+              <div ref={gridRef} className="grid-3 bento-filter" style={{ opacity: page.loading ? 0.7 : 1, transition: 'opacity 0.15s' }}>
+                {items.map((product) => (
+                  <ProductCardView key={product.slug} product={product} flip />
+                ))}
+              </div>
+              {items.length < total && (
+                <div style={{ display: 'grid', justifyItems: 'center', gap: '8px', marginTop: '28px' }}>
+                  <button type="button" className="sa-btn sa-btn--outline" disabled={loadingMore} onClick={loadMore}>
+                    {loadingMore ? 'Loading…' : `Show more (${formatNumber(total - items.length)} left)`}
+                  </button>
+                  {moreError && <span role="alert" className="sa-muted">{moreError}</span>}
+                </div>
+              )}
+            </>
           )}
         </section>
       </div>
@@ -252,35 +423,27 @@ export function CatalogBody() {
   );
 }
 
-function ProductCard({ product }: { product: Product }) {
+function RangeField({
+  title,
+  min,
+  max,
+  onMin,
+  onMax,
+}: {
+  title: string;
+  min: string;
+  max: string;
+  onMin: (value: string) => void;
+  onMax: (value: string) => void;
+}) {
   return (
-    <a href={`/catalog/${product.slug}`} className="sa-card sa-card--flush sa-card--link" style={{ padding: '0', textDecoration: 'none' }}>
-      <div className="sa-card__media">
-        <Icon name="package" size={20} />
+    <div style={{ display: 'grid', gap: '8px', marginBottom: '16px' }}>
+      <strong style={{ font: '600 14px/20px var(--font-sans)', marginBottom: '2px' }}>{title}</strong>
+      <div className="range-row">
+        <input className="sa-input" inputMode="decimal" placeholder="Min" aria-label={`${title}, minimum`} value={min} onChange={(event) => onMin(event.target.value)} />
+        <span className="sa-muted">&ndash;</span>
+        <input className="sa-input" inputMode="decimal" placeholder="Max" aria-label={`${title}, maximum`} value={max} onChange={(event) => onMax(event.target.value)} />
       </div>
-      <div className="sa-card__body">
-        {product.verifiedLevels !== null ? (
-          <span className="sa-badge sa-badge--success ic-row">
-            <Icon name="shield" size={20} />
-            {`Verified · ${product.verifiedLevels} levels`}
-          </span>
-        ) : (
-          <span className="sa-badge sa-badge--warning">Pending review</span>
-        )}
-        <h3 style={{ font: '600 18px/26px var(--font-sans)', margin: '2px 0 0' }}>{product.title}</h3>
-        <span className="sa-muted" style={{ font: '400 14px/20px var(--font-sans)' }}>{`${product.supplier} · ${product.location}`}</span>
-        <div className="sa-mono" style={{ font: '600 16px/24px var(--font-mono)', marginTop: '2px' }}>
-          {`From ${product.currency} ${product.price.toLocaleString('en-US', { maximumFractionDigits: 2 })} / ${product.unit}`}
-        </div>
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '4px' }}>
-          <span className="sa-badge sa-badge--outline sa-mono">{`MOQ ${product.moq.toLocaleString('en-US')} ${product.moqUnit}`}</span>
-          <span className="sa-badge sa-badge--outline sa-mono">{product.incoterm}</span>
-          <span className="sa-badge sa-badge--info">
-            <Icon name="file" size={20} />
-            {`${product.documents} documents`}
-          </span>
-        </div>
-      </div>
-    </a>
+    </div>
   );
 }

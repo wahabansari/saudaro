@@ -20,6 +20,7 @@ const schema = z.object({
   AUTH_AUDIENCE: z.string().default('saudaro-api'),
   IDENTITY_SERVICE_URL: z.url().default('http://127.0.0.1:4001'),
   COMPANY_SERVICE_URL: z.url().default('http://127.0.0.1:4002'),
+  CATALOG_SERVICE_URL: z.url().default('http://127.0.0.1:4003'),
   /** The gateway's own private signing JWK (with kid) for service tokens. Required in production (checked at startup). */
   GATEWAY_SIGNING_JWK: z.string().optional(),
   GRAPHQL_MAX_DEPTH: z.coerce.number().int().min(1).default(10),

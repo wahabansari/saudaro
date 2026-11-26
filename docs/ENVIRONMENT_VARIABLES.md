@@ -33,6 +33,7 @@ and the error message lists variable names only — never the values.
 | --------------------- | ------------------------- | --------------------------------------------------------------------------- |
 | `IDENTITY_SERVICE_URL` | `http://127.0.0.1:4001`  |                                                                             |
 | `COMPANY_SERVICE_URL` | `http://127.0.0.1:4002`   |                                                                             |
+| `CATALOG_SERVICE_URL` | `http://127.0.0.1:4003`   | Catalog service (public navigation, products, exporters)                    |
 | `TRUST_PROXY`         | `0`                       | Number of reverse-proxy hops to trust for the client IP (rate-limit key). Set to 1 behind one load balancer |
 | `GATEWAY_SIGNING_JWK` | unset                     | Private JWK signing service tokens. Unset ⇒ downstream calls fail with 503; **required in production** |
 

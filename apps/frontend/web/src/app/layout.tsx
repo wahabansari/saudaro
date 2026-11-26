@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import '@/styles/globals.css';
+import { NavigationProvider } from '@/components/nav/NavigationProvider';
+import { fetchNavigation } from '@/lib/catalog/api';
 import { SaudaroProvider } from '@/providers/SaudaroProvider';
 import { ViewTransitions } from '@/providers/ViewTransitions';
 import { ArtifactBehaviors } from '@/providers/ArtifactBehaviors';
@@ -15,7 +17,17 @@ export const metadata: Metadata = {
 // The bundle declares the font with @font-face; this preloads the same hashed asset.
 const interUrl = new URL('../styles/fonts/InterVariable.woff2', import.meta.url).href;
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+/** Header menus come from the catalog API. When the backend is down the site still renders, without menus. */
+async function loadNavigation() {
+  try {
+    return await fetchNavigation();
+  } catch {
+    return null;
+  }
+}
+
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const navigation = await loadNavigation();
   return (
     <html lang="en" data-theme="light">
       <head>
@@ -26,7 +38,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <ViewTransitions />
           <ArtifactBehaviors />
           <RouteProgressBar />
-          {children}
+          <NavigationProvider initial={navigation}>{children}</NavigationProvider>
         </SaudaroProvider>
       </body>
     </html>

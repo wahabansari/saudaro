@@ -30,7 +30,12 @@ export function AccountBody() {
 
   return (
     <>
-      <div style={{ padding: '32px 0 0', background: '#fff' }}>
+      <div className="mesh-hero page-band" style={{ padding: '32px 0 0' }}>
+        <div className="mesh">
+          <i />
+          <i />
+          <i />
+        </div>
         <div className="wrap">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '16px', flexWrap: 'wrap', marginBottom: '20px' }}>
             <CompanyHeader />

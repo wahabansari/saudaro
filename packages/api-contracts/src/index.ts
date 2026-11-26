@@ -45,3 +45,5 @@ export const companySchema = z.object({
   roleKey: z.string(),
 });
 export type Company = z.infer<typeof companySchema>;
+
+export * from './catalog.ts';

@@ -54,6 +54,220 @@ export const typeDefs = /* GraphQL */ `
     countryCode: String!
   }
 
+  type Subcategory {
+    slug: String!
+    name: String!
+  }
+
+  type Category {
+    slug: String!
+    name: String!
+    icon: String!
+    productCount: Int!
+    subcategories: [Subcategory!]!
+  }
+
+  type NavItem {
+    title: String!
+    description: String!
+    href: String!
+  }
+
+  type NavColumn {
+    title: String!
+    "default or grey"
+    tone: String!
+    items: [NavItem!]!
+  }
+
+  type NavMenu {
+    key: String!
+    label: String!
+    "public and/or app: which header shows the menu"
+    surfaces: [String!]!
+    columns: [NavColumn!]!
+  }
+
+  """
+  The site header: dropdown menus plus the product categories (with sub-categories and live product counts).
+  """
+  type Navigation {
+    menus: [NavMenu!]!
+    categories: [Category!]!
+  }
+
+  type IncotermFacet {
+    code: String!
+    name: String!
+    productCount: Int!
+  }
+
+  type SupplierTypeFacet {
+    value: String!
+    productCount: Int!
+  }
+
+  """
+  Everything the catalog filter sidebar offers, with how many products each option has.
+  """
+  type CatalogFilters {
+    totalProducts: Int!
+    categories: [Category!]!
+    incoterms: [IncotermFacet!]!
+    supplierTypes: [SupplierTypeFacet!]!
+  }
+
+  type ProductCard {
+    slug: String!
+    title: String!
+    supplierName: String!
+    supplierSlug: String!
+    location: String!
+    categorySlug: String!
+    categoryName: String!
+    "rice, spice or salt: the tint of the card media area"
+    kind: String
+    "Completed verification levels 1-4; null while the exporter is pending review"
+    verifiedLevels: Int
+    "Starting unit price (smallest-quantity tier)"
+    price: Float!
+    currency: String!
+    unit: String!
+    moq: Float!
+    moqUnit: String!
+    incoterm: String!
+    documentsCount: Int!
+    sampleAvailable: Boolean!
+  }
+
+  type ProductPage {
+    items: [ProductCard!]!
+    total: Int!
+  }
+
+  type PriceTier {
+    minQty: Float!
+    "null = no upper bound"
+    maxQty: Float
+    unitPrice: Float!
+  }
+
+  type ProductDocument {
+    name: String!
+    kind: String!
+    sizeLabel: String!
+    "valid, expired or pending"
+    status: String!
+    note: String
+  }
+
+  type Review {
+    buyerType: String!
+    buyerCountry: String!
+    rating: Int!
+    body: String!
+  }
+
+  type ExporterSummary {
+    slug: String!
+    name: String!
+    city: String!
+    countryName: String!
+    supplierType: String!
+    yearsInBusiness: Int!
+    memberSince: Int!
+    verifiedLevels: Int
+    rating: Float!
+    reviewCount: Int!
+    responseHours: Int!
+    completedDeals: Int!
+    productCount: Int!
+  }
+
+  type Specification {
+    label: String!
+    value: String!
+  }
+
+  type ProductDetail {
+    slug: String!
+    title: String!
+    supplierName: String!
+    supplierSlug: String!
+    location: String!
+    categorySlug: String!
+    categoryName: String!
+    subcategoryName: String
+    kind: String
+    verifiedLevels: Int
+    price: Float!
+    currency: String!
+    unit: String!
+    moq: Float!
+    moqUnit: String!
+    incoterm: String!
+    incotermPlace: String!
+    documentsCount: Int!
+    sampleAvailable: Boolean!
+    description: String!
+    hsCode: String!
+    leadTimeMinDays: Int!
+    leadTimeMaxDays: Int!
+    packing: String!
+    paymentTerms: String!
+    specifications: [Specification!]!
+    certifications: [String!]!
+    priceTiers: [PriceTier!]!
+    documents: [ProductDocument!]!
+    exporter: ExporterSummary!
+    reviews: [Review!]!
+    reviewCount: Int!
+    related: [ProductCard!]!
+  }
+
+  type ExporterProfile {
+    slug: String!
+    name: String!
+    city: String!
+    countryName: String!
+    countryCode: String!
+    supplierType: String!
+    yearsInBusiness: Int!
+    memberSince: Int!
+    verifiedLevels: Int
+    rating: Float!
+    reviewCount: Int!
+    responseHours: Int!
+    completedDeals: Int!
+    productCount: Int!
+    about: String!
+    certifications: [String!]!
+    products: [ProductCard!]!
+    documents: [ProductDocument!]!
+    reviews: [Review!]!
+  }
+
+  input ProductFilterInput {
+    search: String
+    "Category slugs"
+    categories: [String!]
+    "Sub-category slugs"
+    subcategories: [String!]
+    "Incoterm code, e.g. FOB"
+    incoterm: String
+    verifiedOnly: Boolean
+    sampleOnly: Boolean
+    documentsOnly: Boolean
+    priceMin: Float
+    priceMax: Float
+    moqMin: Float
+    moqMax: Float
+    supplierTypes: [String!]
+    minYears: Int
+    limit: Int
+    offset: Int
+  }
+
   type Query {
     health: HealthStatus!
     """
@@ -64,6 +278,26 @@ export const typeDefs = /* GraphQL */ `
     Companies the caller is an active member of. Requires authentication.
     """
     myCompanies: [Company!]!
+    """
+    Site header menus and categories. Public.
+    """
+    navigation: Navigation!
+    """
+    Filter sidebar options with product counts. Public.
+    """
+    catalogFilters: CatalogFilters!
+    """
+    Filtered, paginated products. Public.
+    """
+    products(filter: ProductFilterInput): ProductPage!
+    """
+    One product with price tiers, documents, exporter, reviews and related products; null when unknown. Public.
+    """
+    product(slug: String!): ProductDetail
+    """
+    An exporter profile with its products, documents and reviews; null when unknown. Public.
+    """
+    exporter(slug: String!): ExporterProfile
   }
 
   type Mutation {
@@ -145,6 +379,236 @@ export const OPERATIONS = {
         countryCode
         roleKey
       }
+    }
+  `,
+  Navigation: /* GraphQL */ `
+    query Navigation {
+      navigation {
+        menus {
+          key
+          label
+          surfaces
+          columns {
+            title
+            tone
+            items {
+              title
+              description
+              href
+            }
+          }
+        }
+        categories {
+          slug
+          name
+          icon
+          productCount
+          subcategories {
+            slug
+            name
+          }
+        }
+      }
+    }
+  `,
+  CatalogFilters: /* GraphQL */ `
+    query CatalogFilters {
+      catalogFilters {
+        totalProducts
+        categories {
+          slug
+          name
+          icon
+          productCount
+        }
+        incoterms {
+          code
+          name
+          productCount
+        }
+        supplierTypes {
+          value
+          productCount
+        }
+      }
+    }
+  `,
+  Products: /* GraphQL */ `
+    query Products($filter: ProductFilterInput) {
+      products(filter: $filter) {
+        total
+        items {
+          ...ProductCardFields
+        }
+      }
+    }
+    fragment ProductCardFields on ProductCard {
+      slug
+      title
+      supplierName
+      supplierSlug
+      location
+      categorySlug
+      categoryName
+      kind
+      verifiedLevels
+      price
+      currency
+      unit
+      moq
+      moqUnit
+      incoterm
+      documentsCount
+      sampleAvailable
+    }
+  `,
+  Product: /* GraphQL */ `
+    query Product($slug: String!) {
+      product(slug: $slug) {
+        slug
+        title
+        supplierName
+        supplierSlug
+        location
+        categorySlug
+        categoryName
+        subcategoryName
+        kind
+        verifiedLevels
+        price
+        currency
+        unit
+        moq
+        moqUnit
+        incoterm
+        incotermPlace
+        documentsCount
+        sampleAvailable
+        description
+        hsCode
+        leadTimeMinDays
+        leadTimeMaxDays
+        packing
+        paymentTerms
+        specifications {
+          label
+          value
+        }
+        certifications
+        priceTiers {
+          minQty
+          maxQty
+          unitPrice
+        }
+        documents {
+          name
+          kind
+          sizeLabel
+          status
+          note
+        }
+        exporter {
+          slug
+          name
+          city
+          countryName
+          supplierType
+          yearsInBusiness
+          memberSince
+          verifiedLevels
+          rating
+          reviewCount
+          responseHours
+          completedDeals
+          productCount
+        }
+        reviews {
+          buyerType
+          buyerCountry
+          rating
+          body
+        }
+        reviewCount
+        related {
+          ...ProductCardFields
+        }
+      }
+    }
+    fragment ProductCardFields on ProductCard {
+      slug
+      title
+      supplierName
+      supplierSlug
+      location
+      categorySlug
+      categoryName
+      kind
+      verifiedLevels
+      price
+      currency
+      unit
+      moq
+      moqUnit
+      incoterm
+      documentsCount
+      sampleAvailable
+    }
+  `,
+  Exporter: /* GraphQL */ `
+    query Exporter($slug: String!) {
+      exporter(slug: $slug) {
+        slug
+        name
+        city
+        countryName
+        countryCode
+        supplierType
+        yearsInBusiness
+        memberSince
+        verifiedLevels
+        rating
+        reviewCount
+        responseHours
+        completedDeals
+        productCount
+        about
+        certifications
+        products {
+          ...ProductCardFields
+        }
+        documents {
+          name
+          kind
+          sizeLabel
+          status
+          note
+        }
+        reviews {
+          buyerType
+          buyerCountry
+          rating
+          body
+        }
+      }
+    }
+    fragment ProductCardFields on ProductCard {
+      slug
+      title
+      supplierName
+      supplierSlug
+      location
+      categorySlug
+      categoryName
+      kind
+      verifiedLevels
+      price
+      currency
+      unit
+      moq
+      moqUnit
+      incoterm
+      documentsCount
+      sampleAvailable
     }
   `,
 } as const;

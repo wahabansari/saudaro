@@ -1,14 +1,16 @@
-/* Page transitions, per the design system: the outgoing page fades (220ms), the incoming page rises 14px and
-   fades in (420ms). The app header is named "sa-head" so it stays put instead of cross-fading.
-   Reduced motion removes the animations and the page swaps instantly. */
+/* Page transitions: the outgoing page fades out (220ms), the incoming page fades in (320ms). No vertical movement,
+   which would expose the page background under the fixed header for a moment. The app header is named "sa-head"
+   so it stays put instead of cross-fading. Reduced motion removes the animations. */
 ::view-transition-old(root) {
   animation: sa-vt-out 220ms ease-in both;
 }
 ::view-transition-new(root) {
-  animation: sa-vt-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: sa-vt-in 320ms ease-out both;
 }
-::view-transition-group(sa-head) {
-  animation-duration: 0s;
+::view-transition-group(sa-head),
+::view-transition-old(sa-head),
+::view-transition-new(sa-head) {
+  animation: none;
 }
 header.sa-nav {
   view-transition-name: sa-head;
@@ -22,7 +24,6 @@ header.sa-nav {
 @keyframes sa-vt-in {
   from {
     opacity: 0;
-    transform: translateY(14px);
   }
 }
 

@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { Icon } from '@/icons';
 import { InputWithIcon } from '@/components/auth/InputWithIcon';
 import { BrandLogo } from '@/components/ui/BrandLogo';
+import './site.css';
 import './resetpassword.css';
 
 // Generated from the design canvas page "ResetPassword" by convert-artifact-v2. Do not hand-edit; re-run the generator.
@@ -61,6 +62,24 @@ export default function ResetPassword() {
           </div>
         </div>
         <div className="auth-side">
+          <div className="mesh">
+            <i />
+            <i />
+            <i />
+          </div>
+          <div className="hero-fx">
+            <i />
+            <i />
+            <i />
+            <span />
+            <span />
+            <span />
+            <span />
+            <span />
+            <span />
+            <span />
+            <span />
+          </div>
           <div style={{ position: "relative", zIndex: "1", maxWidth: "420px" }}>
             <span className="sa-badge sa-badge--lg" style={{ background: "rgba(255,255,255,.12)", color: "#fff", borderColor: "rgba(255,255,255,.2)" }}>
               <Icon name="lock" size={20} />

@@ -28,6 +28,7 @@ Stop the backend with `npm run stack:down`. Follow the backend logs with `npm ru
 | API gateway health | http://localhost:4000/health/live | Also `/health/ready` |
 | Identity service | http://localhost:4001 | Health `/health/live`, public keys `/.well-known/jwks.json` |
 | Company service | http://localhost:4002 | Health `/health/live` |
+| Catalog service | http://localhost:4003 | Health `/health/live`. Serves the public site content: header menus, categories, products, price tiers, exporters. The database job loads demo content on first start (`npm run db:seed`; `-- --force` reloads it). |
 | PostgreSQL (admin) | `postgres://admin:root123@localhost:5432/saudaro_marketplace` | Superuser, for tools only |
 | PostgreSQL (identity app role) | `postgres://identity_svc:identity_svc_dev_pass@localhost:5432/saudaro_marketplace` | Schema `identity` |
 | PostgreSQL (identity migrator) | `postgres://identity_migrator:identity_migrator_dev_pass@localhost:5432/saudaro_marketplace` | Schema `identity` |

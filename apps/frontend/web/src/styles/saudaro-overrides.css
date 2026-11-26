@@ -325,249 +325,6 @@ button:disabled,
   min-height: 100dvh !important;
 }
 
-/* ---------- Navigation menus, styled and animated like alibaba.com ----------
-   Mega menu ("Categories"): full-width panel under the sticky header, category list on the left, the hovered
-   category's subcategories open on the right. Small menus (Exporters, Help ...) drop down from their item.
-   Selectors start with "header.sa-nav" so they win over the per-page helmet styles. */
-@keyframes sa-menu-in {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes sa-flyout-in {
-  from {
-    opacity: 0;
-    transform: translateX(-8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-header.sa-nav .sa-megawrap {
-  position: static;
-}
-header.sa-nav .sa-megawrap:has(> .sa-dropmenu) {
-  position: relative;
-}
-header.sa-nav .sa-megawrap > .sa-nav__link svg:last-child {
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-header.sa-nav .sa-megawrap:hover > .sa-nav__link svg:last-child,
-header.sa-nav .sa-megawrap:focus-within > .sa-nav__link svg:last-child {
-  transform: rotate(180deg);
-}
-header.sa-nav .sa-megamenu {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  padding-top: 0;
-  z-index: 60;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(-8px);
-  pointer-events: none;
-  transition: opacity 140ms ease-out, transform 140ms ease-out, visibility 0s linear 140ms;
-}
-header.sa-nav .sa-megawrap:hover > .sa-megamenu,
-header.sa-nav .sa-megawrap:focus-within > .sa-megamenu {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  pointer-events: auto;
-  transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 200ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
-}
-header.sa-nav .sa-megawrap:hover > .sa-megamenu .sa-mega__cat,
-header.sa-nav .sa-megawrap:focus-within > .sa-megamenu .sa-mega__cat {
-  animation: sa-menu-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-/* Categories panel: full width, white, hairline top border, soft shadow, no card corners. */
-header.sa-nav .sa-megamenu:not(.sa-dropmenu) .sa-mega__panel {
-  width: 100%;
-  max-width: none;
-  display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
-  gap: 0;
-  padding: 12px 0 20px;
-  background: #fff;
-  border: 0;
-  border-top: 1px solid var(--grey-200);
-  border-radius: 0;
-  box-shadow: 0 16px 28px -14px rgba(26, 43, 60, 0.22);
-}
-header.sa-nav .sa-megamenu:not(.sa-dropmenu) .sa-mega__panel > div:first-child {
-  padding: 0 0 0 max(24px, calc((100vw - 1280px) / 2 + 24px));
-}
-header.sa-nav .sa-megamenu:not(.sa-dropmenu) .sa-mega__side {
-  padding: 4px 32px;
-  border-left: 0;
-}
-header.sa-nav .sa-mega__cats {
-  grid-template-columns: 1fr;
-  gap: 0;
-}
-header.sa-nav .sa-mega__col-title {
-  font: 600 12px/18px var(--font-sans);
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--grey-500);
-  margin: 0 0 8px;
-}
-header.sa-nav .sa-mega__cat {
-  padding: 9px 14px 9px 12px;
-  font: 400 14px/20px var(--font-sans);
-  color: var(--ink);
-  border-radius: 0;
-  transition: background 150ms ease-out, color 150ms ease-out;
-}
-header.sa-nav .sa-mega__cat svg:last-child {
-  color: var(--grey-400);
-}
-header.sa-nav .sa-mega__cat-wrap:hover > .sa-mega__cat,
-header.sa-nav .sa-mega__cat-wrap:focus-within > .sa-mega__cat {
-  background: var(--primary-50);
-  color: var(--action);
-}
-header.sa-nav .sa-mega__cat-wrap:hover > .sa-mega__cat svg,
-header.sa-nav .sa-mega__cat-wrap:focus-within > .sa-mega__cat svg {
-  color: var(--action);
-}
-
-/* Subcategories flyout on the right of the hovered category. */
-header.sa-nav .sa-mega__flyout {
-  top: 0;
-  left: 100%;
-  padding-left: 0;
-}
-header.sa-nav .sa-mega__cat-wrap:hover > .sa-mega__flyout,
-header.sa-nav .sa-mega__cat-wrap:focus-within > .sa-mega__flyout {
-  animation: sa-flyout-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-header.sa-nav .sa-mega__flyout-panel {
-  width: 620px;
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 2px 24px;
-  align-content: start;
-  min-height: 100%;
-  padding: 20px 24px 24px;
-  background: #fff;
-  border: 0;
-  border-left: 1px solid var(--grey-200);
-  border-radius: 0;
-  box-shadow: 0 16px 28px -14px rgba(26, 43, 60, 0.22);
-}
-header.sa-nav .sa-mega__flyout-panel > .sa-mega__col-title {
-  grid-column: 1 / -1;
-  font: 600 16px/24px var(--font-sans);
-  color: var(--ink);
-  margin: 0 0 8px;
-}
-header.sa-nav .sa-mega__flyout-panel > a {
-  padding: 6px 0;
-  font: 400 14px/20px var(--font-sans);
-  color: var(--grey-700);
-  border-radius: 0;
-}
-header.sa-nav .sa-mega__flyout-panel > a:hover {
-  background: none;
-  color: var(--action);
-  text-decoration: underline;
-}
-header.sa-nav .sa-mega__flyout-panel > a:last-child {
-  grid-column: 1 / -1;
-  margin-top: 10px;
-  padding-top: 12px;
-  border-top: 1px solid var(--grey-100);
-  font-weight: 600;
-}
-
-/* Small menus (Exporters, How it works, Help ...): compact card that drops from its item, like alibaba.com. */
-header.sa-nav .sa-dropmenu {
-  left: 0;
-  right: auto;
-  width: 240px;
-  padding-top: 8px;
-}
-header.sa-nav .sa-dropmenu .sa-mega__panel {
-  width: 240px;
-  display: block;
-  padding: 8px;
-  background: #fff;
-  border: 1px solid var(--grey-200);
-  border-radius: 8px;
-  box-shadow: 0 16px 32px -12px rgba(26, 43, 60, 0.28);
-}
-header.sa-nav .sa-dropmenu .sa-mega__group a {
-  padding: 9px 12px;
-  border-radius: 6px;
-  font: 400 14px/20px var(--font-sans);
-  color: var(--ink);
-}
-header.sa-nav .sa-dropmenu .sa-mega__group a:hover {
-  background: var(--grey-50);
-  color: var(--action);
-  text-decoration: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  header.sa-nav .sa-megamenu,
-  header.sa-nav .sa-mega__flyout,
-  header.sa-nav .sa-mega__cat {
-    transition: none !important;
-    animation: none !important;
-  }
-}
-
-header.sa-nav .sa-mega__cat > svg:first-child {
-  margin-left: 0;
-}
-
-header.sa-nav .sa-mega__flyout-panel {
-  min-height: 440px;
-}
-
-/* Categories menu: fixed item height, the list shows the first 10 categories, the hovered category's flyout
-   replaces the right-hand content so nothing shows through, and the panel is only as tall as its content. */
-header.sa-nav .sa-mega__cats > .sa-mega__cat-wrap {
-  height: 36px;
-}
-header.sa-nav .sa-mega__cats > .sa-mega__cat-wrap:nth-child(n + 11) {
-  display: none;
-}
-header.sa-nav .sa-mega__cat {
-  height: 36px;
-  padding: 0 14px 0 12px;
-  align-items: center;
-  box-sizing: border-box;
-}
-header.sa-nav .sa-mega__flyout-panel {
-  min-height: 0;
-}
-header.sa-nav .sa-mega__panel:has(.sa-mega__cat-wrap:hover) > .sa-mega__side {
-  visibility: hidden;
-}
-
-/* Flyout top aligned with the panel top (distance from the list start to the panel top is 79px).
-   Each row is 36px tall. */
-header.sa-nav .sa-mega__cats > .sa-mega__cat-wrap:nth-child(1) > .sa-mega__flyout { top: -79px; }
-header.sa-nav .sa-mega__cats > .sa-mega__cat-wrap:nth-child(2) > .sa-mega__flyout { top: -115px; }
-header.sa-nav .sa-mega__cats > .sa-mega__cat-wrap:nth-child(3) > .sa-mega__flyout { top: -151px; }
-header.sa-nav .sa-mega__cats > .sa-mega__cat-wrap:nth-child(4) > .sa-mega__flyout { top: -187px; }
-header.sa-nav .sa-mega__cats > .sa-mega__cat-wrap:nth-child(5) > .sa-mega__flyout { top: -223px; }
-header.sa-nav .sa-mega__cats > .sa-mega__cat-wrap:nth-child(6) > .sa-mega__flyout { top: -259px; }
-header.sa-nav .sa-mega__cats > .sa-mega__cat-wrap:nth-child(7) > .sa-mega__flyout { top: -295px; }
-header.sa-nav .sa-mega__cats > .sa-mega__cat-wrap:nth-child(8) > .sa-mega__flyout { top: -331px; }
-header.sa-nav .sa-mega__cats > .sa-mega__cat-wrap:nth-child(9) > .sa-mega__flyout { top: -367px; }
-header.sa-nav .sa-mega__cats > .sa-mega__cat-wrap:nth-child(10) > .sa-mega__flyout { top: -403px; }
-
 /* Brand logo: the mark's two arrows loop through the cargo box (same keyframes as the page loader). */
 .sa-brand {
   display: inline-flex;
@@ -621,4 +378,70 @@ header.sa-nav .sa-brand,
   width: auto;
   height: 18px;
   max-width: none;
+}
+
+/* ===== Header, buttons ===== */
+/* Logo: mark and wordmark stay on one line (the design forced display:block on the stacked logo pair). */
+html header.sa-nav--ondark .navbar-grid > a > .sa-brand.logo-d,
+html header.sa-nav--ondark .navbar-grid > a > .sa-brand.logo-w {
+  display: inline-flex !important;
+  flex-direction: row;
+  align-items: center;
+  white-space: nowrap;
+}
+html header.sa-nav--ondark .navbar-grid > a > .sa-brand.logo-w {
+  margin-top: 0;
+  transform: translateY(-50%);
+}
+
+/* Sticky header: turns solid within the first 24px of scroll, so its links are dark and the hover state
+   (menu open) looks identical to it. No blur or translucency, so nothing flickers on hover. */
+html header.sa-nav--overlay {
+  animation-range: 0 24px;
+  background: rgba(255, 255, 255, var(--sc)) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: 0 6px 18px -8px rgba(10, 22, 40, calc(var(--sc) * 0.18)) !important;
+  border-bottom: 1px solid rgba(10, 22, 40, calc(var(--sc) * 0.08)) !important;
+}
+html header.sa-nav--overlay:has(.sa-megawrap:hover, .sa-megawrap:focus-within, .is-open, .sa-megamenu--full:hover) {
+  background: #fff !important;
+  border-radius: 10px 10px 0 0;
+}
+
+/* The header background follows the scroll animation directly. A background transition on top of it restarts on
+   every frame and made the bar flash transparent when hovering a link. */
+html header.sa-nav--overlay {
+  transition: none !important;
+}
+/* Links: a soft pill on hover, tinted to match the bar (light on the dark hero, blue once sticky). */
+html header.sa-nav--overlay .sa-nav__link {
+  border-radius: 8px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+html header.sa-nav--overlay .sa-nav__link:hover {
+  background: color-mix(in srgb, rgb(255 255 255 / 0.14) calc((1 - var(--sc)) * 100%), rgb(31 76 158 / 0.08)) !important;
+  color: color-mix(in srgb, #fff calc((1 - var(--sc)) * 100%), #1f4c9e) !important;
+}
+
+/* Header buttons: hover shows a white button (Sign in, Post an RFQ). */
+html header.sa-nav .sa-btn:hover,
+html header.sa-nav a.sa-btn:hover {
+  background: #fff !important;
+  color: #0f2a63 !important;
+  border-color: #d5deee !important;
+}
+
+/* No shadows on buttons: only color and background transitions. */
+html button,
+html .sa-btn,
+html a.sa-btn,
+html .sa-iconbtn,
+html .sa-chip,
+html .sa-tag,
+html .sa-tab,
+html [class*='sa-btn']:hover,
+html [class*='sa-btn']:active,
+html [class*='sa-btn']:focus {
+  box-shadow: none !important;
 }

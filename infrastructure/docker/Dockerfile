@@ -14,7 +14,7 @@ RUN npm ci && npm run build
 
 # One-shot job: creates least-privilege roles/schemas, then applies every service's migrations.
 FROM build AS tools
-CMD ["sh", "-c", "npm run db:bootstrap && npm run db:migrate"]
+CMD ["sh", "-c", "npm run db:bootstrap && npm run db:migrate && npm run db:seed"]
 
 FROM node:22-bookworm-slim AS prod-deps
 WORKDIR /app

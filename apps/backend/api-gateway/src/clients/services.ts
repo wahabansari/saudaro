@@ -18,7 +18,7 @@ import type { GatewayConfig } from '../config/env.ts';
 /** Downstream calls get less than the whole request deadline, so a slow service yields a DependencyError, not a bare REQUEST_TIMEOUT. */
 const DOWNSTREAM_TIMEOUT_SHARE = 0.9;
 
-export type ServiceName = 'identity-service' | 'company-service';
+export type ServiceName = 'identity-service' | 'company-service' | 'catalog-service';
 
 export interface ServiceCall<T> {
   service: ServiceName;
@@ -67,7 +67,11 @@ async function mapErrorResponse(res: Response): Promise<AppError> {
 /** The one gateway-to-service client: service JWT, x-request-id, timeout, error-envelope mapping, zod-parsed responses. */
 export function createServiceClient(deps: { config: GatewayConfig; tokens: TokenService | undefined }): ServiceClient {
   const { config, tokens } = deps;
-  const baseUrl = { 'identity-service': config.IDENTITY_SERVICE_URL, 'company-service': config.COMPANY_SERVICE_URL };
+  const baseUrl = {
+    'identity-service': config.IDENTITY_SERVICE_URL,
+    'company-service': config.COMPANY_SERVICE_URL,
+    'catalog-service': config.CATALOG_SERVICE_URL,
+  };
 
   return {
     async call<T>({ service, method, path, requestId, correlationId, body, userToken, schema }: ServiceCall<T>): Promise<T> {

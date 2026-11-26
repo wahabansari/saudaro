@@ -27,6 +27,7 @@
     "keys:generate": "tsx scripts/gen-keys.ts",
     "db:bootstrap": "tsx scripts/db-bootstrap.ts",
     "db:migrate": "tsx scripts/db-migrate.ts",
+    "db:seed": "tsx scripts/db-seed.ts",
     "db:purge": "tsx scripts/db-purge.ts",
     "docs:data-dictionary": "tsx scripts/gen-data-dictionary.ts",
     "docker:up": "docker compose up -d",

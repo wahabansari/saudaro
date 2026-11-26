@@ -2,9 +2,10 @@
 
 import { useState, type FormEvent } from 'react';
 import { Icon } from '@/icons';
+import { SiteHeader } from '@/components/nav/SiteHeader';
 import { InputWithIcon } from '@/components/auth/InputWithIcon';
 import { BrandLogo } from '@/components/ui/BrandLogo';
-import './negotiation.css';
+import './site.css';
 
 // Generated from the design canvas page "Negotiation" by convert-artifact-v2. Do not hand-edit; re-run the generator.
 export default function Negotiation() {
@@ -20,821 +21,9 @@ export default function Negotiation() {
       <a className="sa-skip" href="#main">
         Skip to content
       </a>
-      <header className="sa-nav sa-nav--grid" style={{ background: "var(--white)" }}>
-        <div className="wrap navbar-wrap navbar-grid">
-          <a href="/" style={{ display: "flex", alignItems: "center" }}>
-            <BrandLogo />
-          </a>
-          <nav aria-label="Primary" style={{ display: "flex", gap: "26px", justifyContent: "center" }}>
-            <div className="sa-megawrap">
-              <button type="button" className="sa-nav__link ic-row" aria-haspopup="true">
-                <Icon name="grip" size={20} />
-                Categories
-                <Icon name="chevron-down-duo" size={20} />
-              </button>
-              <div className="sa-megamenu">
-                <div className="sa-mega__panel">
-                  <div>
-                    <p className="sa-mega__col-title">
-                      All categories
-                    </p>
-                    <a className="sa-mega__cat" href="/catalog" style={{ fontWeight: "600", marginBottom: "4px" }}>
-                      <Icon name="grip" size={20} />
-                      All categories
-                    </a>
-                    <div className="sa-mega__cats">
-                      <div className="sa-mega__cat-wrap">
-                        <a className="sa-mega__cat" href="/catalog">
-                          <Icon name="package" size={20} />
-                          Rice & Grains
-                          <Icon name="chevron-right" size={20} />
-                        </a>
-                        <div className="sa-mega__flyout">
-                          <div className="sa-mega__flyout-panel">
-                            <p className="sa-mega__col-title" style={{ margin: "0 0 6px" }}>
-                              Rice & Grains
-                            </p>
-                            <a href="/catalog">
-                              Basmati rice
-                            </a>
-                            <a href="/catalog">
-                              Parboiled rice
-                            </a>
-                            <a href="/catalog">
-                              Wheat & maize
-                            </a>
-                            <a href="/catalog" style={{ color: "var(--link)", fontWeight: "500", marginTop: "4px" }}>
-                              All Rice & Grains
-                              <Icon name="arrow-right" size={20} />
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="sa-mega__cat-wrap">
-                        <a className="sa-mega__cat" href="/catalog">
-                          <Icon name="package" size={20} />
-                          Spices & Herbs
-                          <Icon name="chevron-right" size={20} />
-                        </a>
-                        <div className="sa-mega__flyout">
-                          <div className="sa-mega__flyout-panel">
-                            <p className="sa-mega__col-title" style={{ margin: "0 0 6px" }}>
-                              Spices & Herbs
-                            </p>
-                            <a href="/catalog">
-                              Chilli & paprika
-                            </a>
-                            <a href="/catalog">
-                              Cumin & coriander
-                            </a>
-                            <a href="/catalog">
-                              Turmeric
-                            </a>
-                            <a href="/catalog" style={{ color: "var(--link)", fontWeight: "500", marginTop: "4px" }}>
-                              All Spices & Herbs
-                              <Icon name="arrow-right" size={20} />
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="sa-mega__cat-wrap">
-                        <a className="sa-mega__cat" href="/catalog">
-                          <Icon name="factory" size={20} />
-                          Textiles & Apparel
-                          <Icon name="chevron-right" size={20} />
-                        </a>
-                        <div className="sa-mega__flyout">
-                          <div className="sa-mega__flyout-panel">
-                            <p className="sa-mega__col-title" style={{ margin: "0 0 6px" }}>
-                              Textiles & Apparel
-                            </p>
-                            <a href="/catalog">
-                              Woven fabric
-                            </a>
-                            <a href="/catalog">
-                              Knitwear
-                            </a>
-                            <a href="/catalog">
-                              Home textiles
-                            </a>
-                            <a href="/catalog" style={{ color: "var(--link)", fontWeight: "500", marginTop: "4px" }}>
-                              All Textiles & Apparel
-                              <Icon name="arrow-right" size={20} />
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="sa-mega__cat-wrap">
-                        <a className="sa-mega__cat" href="/catalog">
-                          <Icon name="truck" size={20} />
-                          Leather & Footwear
-                          <Icon name="chevron-right" size={20} />
-                        </a>
-                        <div className="sa-mega__flyout">
-                          <div className="sa-mega__flyout-panel">
-                            <p className="sa-mega__col-title" style={{ margin: "0 0 6px" }}>
-                              Leather & Footwear
-                            </p>
-                            <a href="/catalog">
-                              Finished leather
-                            </a>
-                            <a href="/catalog">
-                              Safety footwear
-                            </a>
-                            <a href="/catalog">
-                              Leather goods
-                            </a>
-                            <a href="/catalog" style={{ color: "var(--link)", fontWeight: "500", marginTop: "4px" }}>
-                              All Leather & Footwear
-                              <Icon name="arrow-right" size={20} />
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="sa-mega__cat-wrap">
-                        <a className="sa-mega__cat" href="/catalog">
-                          <Icon name="certificate" size={20} />
-                          Pharma & Medical Supplies
-                          <Icon name="chevron-right" size={20} />
-                        </a>
-                        <div className="sa-mega__flyout">
-                          <div className="sa-mega__flyout-panel">
-                            <p className="sa-mega__col-title" style={{ margin: "0 0 6px" }}>
-                              Pharma & Medical Supplies
-                            </p>
-                            <a href="/catalog">
-                              Generic medicines
-                            </a>
-                            <a href="/catalog">
-                              PPE & consumables
-                            </a>
-                            <a href="/catalog">
-                              Medical devices
-                            </a>
-                            <a href="/catalog" style={{ color: "var(--link)", fontWeight: "500", marginTop: "4px" }}>
-                              All Pharma & Medical Supplies
-                              <Icon name="arrow-right" size={20} />
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="sa-mega__cat-wrap">
-                        <a className="sa-mega__cat" href="/catalog">
-                          <Icon name="building" size={20} />
-                          Construction Materials
-                          <Icon name="chevron-right" size={20} />
-                        </a>
-                        <div className="sa-mega__flyout">
-                          <div className="sa-mega__flyout-panel">
-                            <p className="sa-mega__col-title" style={{ margin: "0 0 6px" }}>
-                              Construction Materials
-                            </p>
-                            <a href="/catalog">
-                              Cement & clinker
-                            </a>
-                            <a href="/catalog">
-                              Tiles & marble
-                            </a>
-                            <a href="/catalog">
-                              Steel & rebar
-                            </a>
-                            <a href="/catalog" style={{ color: "var(--link)", fontWeight: "500", marginTop: "4px" }}>
-                              All Construction Materials
-                              <Icon name="arrow-right" size={20} />
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="sa-mega__cat-wrap">
-                        <a className="sa-mega__cat" href="/catalog">
-                          <Icon name="gear" size={20} />
-                          Industrial Machinery
-                          <Icon name="chevron-right" size={20} />
-                        </a>
-                        <div className="sa-mega__flyout">
-                          <div className="sa-mega__flyout-panel">
-                            <p className="sa-mega__col-title" style={{ margin: "0 0 6px" }}>
-                              Industrial Machinery
-                            </p>
-                            <a href="/catalog">
-                              Textile machinery
-                            </a>
-                            <a href="/catalog">
-                              Packaging machinery
-                            </a>
-                            <a href="/catalog">
-                              Spare parts
-                            </a>
-                            <a href="/catalog" style={{ color: "var(--link)", fontWeight: "500", marginTop: "4px" }}>
-                              All Industrial Machinery
-                              <Icon name="arrow-right" size={20} />
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="sa-mega__cat-wrap">
-                        <a className="sa-mega__cat" href="/catalog">
-                          <Icon name="chart" size={20} />
-                          Chemicals
-                          <Icon name="chevron-right" size={20} />
-                        </a>
-                        <div className="sa-mega__flyout">
-                          <div className="sa-mega__flyout-panel">
-                            <p className="sa-mega__col-title" style={{ margin: "0 0 6px" }}>
-                              Chemicals
-                            </p>
-                            <a href="/catalog">
-                              Industrial chemicals
-                            </a>
-                            <a href="/catalog">
-                              Dyes & pigments
-                            </a>
-                            <a href="/catalog">
-                              Agro-chemicals
-                            </a>
-                            <a href="/catalog" style={{ color: "var(--link)", fontWeight: "500", marginTop: "4px" }}>
-                              All Chemicals
-                              <Icon name="arrow-right" size={20} />
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="sa-mega__cat-wrap">
-                        <a className="sa-mega__cat" href="/catalog">
-                          <Icon name="archive" size={20} />
-                          Packaging & Printing
-                          <Icon name="chevron-right" size={20} />
-                        </a>
-                        <div className="sa-mega__flyout">
-                          <div className="sa-mega__flyout-panel">
-                            <p className="sa-mega__col-title" style={{ margin: "0 0 6px" }}>
-                              Packaging & Printing
-                            </p>
-                            <a href="/catalog">
-                              Flexible packaging
-                            </a>
-                            <a href="/catalog">
-                              Corrugated boxes
-                            </a>
-                            <a href="/catalog">
-                              Labels & printing
-                            </a>
-                            <a href="/catalog" style={{ color: "var(--link)", fontWeight: "500", marginTop: "4px" }}>
-                              All Packaging & Printing
-                              <Icon name="arrow-right" size={20} />
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="sa-mega__cat-wrap">
-                        <a className="sa-mega__cat" href="/catalog">
-                          <Icon name="home" size={20} />
-                          Furniture & Home Decor
-                          <Icon name="chevron-right" size={20} />
-                        </a>
-                        <div className="sa-mega__flyout">
-                          <div className="sa-mega__flyout-panel">
-                            <p className="sa-mega__col-title" style={{ margin: "0 0 6px" }}>
-                              Furniture & Home Decor
-                            </p>
-                            <a href="/catalog">
-                              Office furniture
-                            </a>
-                            <a href="/catalog">
-                              Outdoor furniture
-                            </a>
-                            <a href="/catalog">
-                              Handicrafts
-                            </a>
-                            <a href="/catalog" style={{ color: "var(--link)", fontWeight: "500", marginTop: "4px" }}>
-                              All Furniture & Home Decor
-                              <Icon name="arrow-right" size={20} />
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="sa-mega__cat-wrap">
-                        <a className="sa-mega__cat" href="/catalog">
-                          <Icon name="heart" size={20} />
-                          Beauty & Personal Care
-                          <Icon name="chevron-right" size={20} />
-                        </a>
-                        <div className="sa-mega__flyout">
-                          <div className="sa-mega__flyout-panel">
-                            <p className="sa-mega__col-title" style={{ margin: "0 0 6px" }}>
-                              Beauty & Personal Care
-                            </p>
-                            <a href="/catalog">
-                              Skincare
-                            </a>
-                            <a href="/catalog">
-                              Haircare
-                            </a>
-                            <a href="/catalog">
-                              Essential oils
-                            </a>
-                            <a href="/catalog" style={{ color: "var(--link)", fontWeight: "500", marginTop: "4px" }}>
-                              All Beauty & Personal Care
-                              <Icon name="arrow-right" size={20} />
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="sa-mega__cat-wrap">
-                        <a className="sa-mega__cat" href="/catalog">
-                          <Icon name="store" size={20} />
-                          Consumer Electronics
-                          <Icon name="chevron-right" size={20} />
-                        </a>
-                        <div className="sa-mega__flyout">
-                          <div className="sa-mega__flyout-panel">
-                            <p className="sa-mega__col-title" style={{ margin: "0 0 6px" }}>
-                              Consumer Electronics
-                            </p>
-                            <a href="/catalog">
-                              Mobile accessories
-                            </a>
-                            <a href="/catalog">
-                              Home appliances
-                            </a>
-                            <a href="/catalog">
-                              Audio & wearables
-                            </a>
-                            <a href="/catalog" style={{ color: "var(--link)", fontWeight: "500", marginTop: "4px" }}>
-                              All Consumer Electronics
-                              <Icon name="arrow-right" size={20} />
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="sa-mega__cat-wrap">
-                        <a className="sa-mega__cat" href="/catalog">
-                          <Icon name="ship" size={20} />
-                          Automotive & Transportation
-                          <Icon name="chevron-right" size={20} />
-                        </a>
-                        <div className="sa-mega__flyout">
-                          <div className="sa-mega__flyout-panel">
-                            <p className="sa-mega__col-title" style={{ margin: "0 0 6px" }}>
-                              Automotive & Transportation
-                            </p>
-                            <a href="/catalog">
-                              Auto parts
-                            </a>
-                            <a href="/catalog">
-                              Tyres & rubber
-                            </a>
-                            <a href="/catalog">
-                              Batteries
-                            </a>
-                            <a href="/catalog" style={{ color: "var(--link)", fontWeight: "500", marginTop: "4px" }}>
-                              All Automotive & Transportation
-                              <Icon name="arrow-right" size={20} />
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="sa-mega__cat-wrap">
-                        <a className="sa-mega__cat" href="/catalog">
-                          <Icon name="star" size={20} />
-                          Sports & Entertainment
-                          <Icon name="chevron-right" size={20} />
-                        </a>
-                        <div className="sa-mega__flyout">
-                          <div className="sa-mega__flyout-panel">
-                            <p className="sa-mega__col-title" style={{ margin: "0 0 6px" }}>
-                              Sports & Entertainment
-                            </p>
-                            <a href="/catalog">
-                              Sportswear
-                            </a>
-                            <a href="/catalog">
-                              Gym equipment
-                            </a>
-                            <a href="/catalog">
-                              Outdoor gear
-                            </a>
-                            <a href="/catalog" style={{ color: "var(--link)", fontWeight: "500", marginTop: "4px" }}>
-                              All Sports & Entertainment
-                              <Icon name="arrow-right" size={20} />
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="sa-mega__cat-wrap">
-                        <a className="sa-mega__cat" href="/catalog">
-                          <Icon name="package" size={20} />
-                          Toys & Hobbies
-                          <Icon name="chevron-right" size={20} />
-                        </a>
-                        <div className="sa-mega__flyout">
-                          <div className="sa-mega__flyout-panel">
-                            <p className="sa-mega__col-title" style={{ margin: "0 0 6px" }}>
-                              Toys & Hobbies
-                            </p>
-                            <a href="/catalog">
-                              Educational toys
-                            </a>
-                            <a href="/catalog">
-                              Outdoor toys
-                            </a>
-                            <a href="/catalog">
-                              Hobby & craft
-                            </a>
-                            <a href="/catalog" style={{ color: "var(--link)", fontWeight: "500", marginTop: "4px" }}>
-                              All Toys & Hobbies
-                              <Icon name="arrow-right" size={20} />
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="sa-mega__cat-wrap">
-                        <a className="sa-mega__cat" href="/catalog">
-                          <Icon name="certificate" size={20} />
-                          Jewelry & Accessories
-                          <Icon name="chevron-right" size={20} />
-                        </a>
-                        <div className="sa-mega__flyout">
-                          <div className="sa-mega__flyout-panel">
-                            <p className="sa-mega__col-title" style={{ margin: "0 0 6px" }}>
-                              Jewelry & Accessories
-                            </p>
-                            <a href="/catalog">
-                              Gemstones
-                            </a>
-                            <a href="/catalog">
-                              Fashion jewelry
-                            </a>
-                            <a href="/catalog">
-                              Bags & wallets
-                            </a>
-                            <a href="/catalog" style={{ color: "var(--link)", fontWeight: "500", marginTop: "4px" }}>
-                              All Jewelry & Accessories
-                              <Icon name="arrow-right" size={20} />
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="sa-mega__cat-wrap">
-                        <a className="sa-mega__cat" href="/catalog">
-                          <Icon name="factory" size={20} />
-                          Metals & Minerals
-                          <Icon name="chevron-right" size={20} />
-                        </a>
-                        <div className="sa-mega__flyout">
-                          <div className="sa-mega__flyout-panel">
-                            <p className="sa-mega__col-title" style={{ margin: "0 0 6px" }}>
-                              Metals & Minerals
-                            </p>
-                            <a href="/catalog">
-                              Copper & brass
-                            </a>
-                            <a href="/catalog">
-                              Marble & granite
-                            </a>
-                            <a href="/catalog">
-                              Scrap metal
-                            </a>
-                            <a href="/catalog" style={{ color: "var(--link)", fontWeight: "500", marginTop: "4px" }}>
-                              All Metals & Minerals
-                              <Icon name="arrow-right" size={20} />
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="sa-mega__cat-wrap">
-                        <a className="sa-mega__cat" href="/catalog">
-                          <Icon name="globe" size={20} />
-                          Agriculture & Fresh Produce
-                          <Icon name="chevron-right" size={20} />
-                        </a>
-                        <div className="sa-mega__flyout">
-                          <div className="sa-mega__flyout-panel">
-                            <p className="sa-mega__col-title" style={{ margin: "0 0 6px" }}>
-                              Agriculture & Fresh Produce
-                            </p>
-                            <a href="/catalog">
-                              Fresh fruit
-                            </a>
-                            <a href="/catalog">
-                              Vegetables
-                            </a>
-                            <a href="/catalog">
-                              Seeds & grains
-                            </a>
-                            <a href="/catalog" style={{ color: "var(--link)", fontWeight: "500", marginTop: "4px" }}>
-                              All Agriculture & Fresh Produce
-                              <Icon name="arrow-right" size={20} />
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="sa-mega__cat-wrap">
-                        <a className="sa-mega__cat" href="/catalog">
-                          <Icon name="archive" size={20} />
-                          Energy & Renewables
-                          <Icon name="chevron-right" size={20} />
-                        </a>
-                        <div className="sa-mega__flyout">
-                          <div className="sa-mega__flyout-panel">
-                            <p className="sa-mega__col-title" style={{ margin: "0 0 6px" }}>
-                              Energy & Renewables
-                            </p>
-                            <a href="/catalog">
-                              Solar equipment
-                            </a>
-                            <a href="/catalog">
-                              LED lighting
-                            </a>
-                            <a href="/catalog">
-                              Batteries & storage
-                            </a>
-                            <a href="/catalog" style={{ color: "var(--link)", fontWeight: "500", marginTop: "4px" }}>
-                              All Energy & Renewables
-                              <Icon name="arrow-right" size={20} />
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="sa-mega__cat-wrap">
-                        <a className="sa-mega__cat" href="/catalog">
-                          <Icon name="building" size={20} />
-                          Office & Stationery
-                          <Icon name="chevron-right" size={20} />
-                        </a>
-                        <div className="sa-mega__flyout">
-                          <div className="sa-mega__flyout-panel">
-                            <p className="sa-mega__col-title" style={{ margin: "0 0 6px" }}>
-                              Office & Stationery
-                            </p>
-                            <a href="/catalog">
-                              Paper products
-                            </a>
-                            <a href="/catalog">
-                              Writing instruments
-                            </a>
-                            <a href="/catalog">
-                              Office supplies
-                            </a>
-                            <a href="/catalog" style={{ color: "var(--link)", fontWeight: "500", marginTop: "4px" }}>
-                              All Office & Stationery
-                              <Icon name="arrow-right" size={20} />
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <a className="sa-mega__viewall" href="/catalog">
-                      <Icon name="grip" size={20} />
-                      View all categories
-                      <Icon name="arrow-right" size={20} />
-                    </a>
-                  </div>
-                  <div className="sa-mega__side">
-                    <div className="sa-mega__group">
-                      <p className="sa-mega__col-title">
-                        For buyers
-                      </p>
-                      <a href="/rfqs/new">
-                        Post an RFQ
-                      </a>
-                      <a href="/catalog">
-                        Browse the catalog
-                      </a>
-                      <a href="/catalog">
-                        How sourcing works
-                      </a>
-                      <a href="/catalog">
-                        Trade assurance
-                      </a>
-                    </div>
-                    <div className="sa-mega__group">
-                      <p className="sa-mega__col-title">
-                        For exporters
-                      </p>
-                      <a href="/register">
-                        Create an exporter profile
-                      </a>
-                      <a href="/catalog">
-                        Verification process
-                      </a>
-                      <a href="/rfqs/new">
-                        Respond to RFQs
-                      </a>
-                      <a href="/catalog">
-                        Seller fees
-                      </a>
-                    </div>
-                    <div className="sa-mega__group">
-                      <p className="sa-mega__col-title">
-                        Resources
-                      </p>
-                      <a href="/catalog">
-                        Trust &amp; verification
-                      </a>
-                      <a href="/catalog">
-                        Incoterms guide
-                      </a>
-                      <a href="/catalog">
-                        Help center
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="sa-megawrap">
-              <button type="button" className="sa-nav__link ic-row" aria-haspopup="true">
-                Catalog
-                <Icon name="chevron-down-duo" size={20} />
-              </button>
-              <div className="sa-megamenu sa-dropmenu">
-                <div className="sa-mega__panel">
-                  <div className="sa-mega__group">
-                    <a href="/catalog">
-                      All products
-                    </a>
-                    <a href="/catalog">
-                      Verified exporters only
-                    </a>
-                    <a href="/rfqs">
-                      Trending RFQs
-                    </a>
-                    <a href="/catalog">
-                      New arrivals
-                    </a>
-                    <a href="/catalog">
-                      Compare suppliers
-                    </a>
-                    <a href="/catalog">
-                      Saved searches
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="sa-megawrap">
-              <button type="button" className="sa-nav__link ic-row" aria-haspopup="true">
-                Exporters
-                <Icon name="chevron-down-duo" size={20} />
-              </button>
-              <div className="sa-megamenu sa-dropmenu">
-                <div className="sa-mega__panel">
-                  <div className="sa-mega__group">
-                    <a href="/exporters/indus-rice-mills">
-                      All exporters
-                    </a>
-                    <a href="/exporters/indus-rice-mills">
-                      Top rated exporters
-                    </a>
-                    <a href="/register">
-                      Become a verified exporter
-                    </a>
-                    <a href="/catalog">
-                      Verification levels explained
-                    </a>
-                    <a href="/exporters/indus-rice-mills">
-                      Exporter directory by region
-                    </a>
-                    <a href="/catalog">
-                      Request a sample
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="sa-megawrap">
-              <button type="button" className="sa-nav__link ic-row" aria-haspopup="true">
-                RFQs
-                <Icon name="chevron-down-duo" size={20} />
-              </button>
-              <div className="sa-megamenu sa-dropmenu">
-                <div className="sa-mega__panel">
-                  <div className="sa-mega__group">
-                    <a href="/rfqs">
-                      My RFQs
-                    </a>
-                    <a href="/rfqs/new">
-                      Post a new RFQ
-                    </a>
-                    <a href="/catalog">
-                      RFQ templates
-                    </a>
-                    <a href="/catalog">
-                      Draft RFQs
-                    </a>
-                    <a href="/catalog">
-                      Quotation history
-                    </a>
-                    <a href="/catalog">
-                      Closed RFQs
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="sa-megawrap">
-              <button type="button" className="sa-nav__link ic-row" aria-current="page" aria-haspopup="true">
-                Negotiations
-                <Icon name="chevron-down-duo" size={20} />
-              </button>
-              <div className="sa-megamenu sa-dropmenu">
-                <div className="sa-mega__panel">
-                  <div className="sa-mega__group">
-                    <a href="/negotiation">
-                      Active negotiations
-                    </a>
-                    <a href="/catalog">
-                      Awaiting my response
-                    </a>
-                    <a href="/negotiation">
-                      Negotiation guidelines
-                    </a>
-                    <a href="/catalog">
-                      Dispute resolution
-                    </a>
-                    <a href="/catalog">
-                      Completed deals
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="sa-megawrap">
-              <button type="button" className="sa-nav__link ic-row" aria-haspopup="true">
-                Tracking
-                <Icon name="chevron-down-duo" size={20} />
-              </button>
-              <div className="sa-megamenu sa-dropmenu">
-                <div className="sa-mega__panel">
-                  <div className="sa-mega__group">
-                    <a href="/catalog">
-                      All shipments
-                    </a>
-                    <a href="/catalog">
-                      In production
-                    </a>
-                    <a href="/catalog">
-                      In transit
-                    </a>
-                    <a href="/catalog">
-                      Customs documents
-                    </a>
-                    <a href="/catalog">
-                      Delivery exceptions
-                    </a>
-                    <a href="/catalog">
-                      Delivered
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="sa-megawrap">
-              <button type="button" className="sa-nav__link ic-row" aria-haspopup="true">
-                Help
-                <Icon name="chevron-down-duo" size={20} />
-              </button>
-              <div className="sa-megamenu sa-dropmenu">
-                <div className="sa-mega__panel">
-                  <div className="sa-mega__group">
-                    <a href="/catalog">
-                      Help center
-                    </a>
-                    <a href="/catalog">
-                      Contact support
-                    </a>
-                    <a href="/catalog">
-                      Incoterms guide
-                    </a>
-                    <a href="/catalog">
-                      Shipping & customs help
-                    </a>
-                    <a href="/account">
-                      Account help
-                    </a>
-                    <a href="/catalog">
-                      FAQs
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </nav>
-          <div style={{ display: "flex", gap: "10px", alignItems: "center", justifyContent: "flex-end" }}>
-            <a href="/catalog" className="sa-iconbtn" aria-label="Notifications">
-              <Icon name="bell" size={20} />
-            </a>
-            <a href="/catalog" aria-label="Account">
-              <span className="sa-avatar">
-                MW
-              </span>
-            </a>
-          </div>
-        </div>
-      </header>
+      <SiteHeader surface="app" />
       <main id="main">
-        <div className="sa-ground" style={{ padding: "24px 0", position: "relative", overflow: "hidden" }}>
+        <div className="mesh-hero page-band" style={{ padding: "96px 0 24px", position: "relative", overflow: "hidden" }}>
           <div className="hero-anim">
             <span />
             <span />
@@ -842,10 +31,10 @@ export default function Negotiation() {
           </div>
           <div className="wrap" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "20px", flexWrap: "wrap", position: "relative", zIndex: "1" }}>
             <div style={{ display: "grid", gap: "10px" }}>
-              <span className="sa-mono" style={{ font: "400 12px/16px var(--font-mono)", color: "var(--ground-muted)" }}>
+              <span className="sa-mono" style={{ font: "400 12px/16px var(--font-mono)", color: "var(--grey-600)" }}>
                 QT-2026-0412 &middot; RFQ-2026-00418
               </span>
-              <h1 style={{ color: "#fff", fontSize: "28px", margin: "0" }}>
+              <h1 style={{ color: "var(--ink)", fontSize: "28px", margin: "0" }}>
                 Basmati Rice 1121 Steam &middot; 300 MT
               </h1>
               <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
@@ -853,11 +42,11 @@ export default function Negotiation() {
                   <Icon name="clock" size={20} />
                   Under negotiation &middot; round 2
                 </span>
-                <span className="sa-badge sa-badge--outline sa-mono" style={{ background: "rgba(255,255,255,.1)", color: "#fff", borderColor: "rgba(255,255,255,.3)" }}>
+                <span className="sa-badge sa-badge--outline sa-mono" style={{ background: "#fff", color: "var(--primary-900)", borderColor: "#B9CBEF" }}>
                   FOB &middot; Karachi
                 </span>
-                <span style={{ width: "1px", height: "16px", background: "rgba(255,255,255,.25)" }} />
-                <span className="ic-row" style={{ gap: "8px", color: "#fff", font: "500 14px/20px var(--font-sans)" }}>
+                <span style={{ width: "1px", height: "16px", background: "#B9CBEF" }} />
+                <span className="ic-row" style={{ gap: "8px", color: "var(--ink)", font: "500 14px/20px var(--font-sans)" }}>
                   <span className="sa-avatar sa-avatar--sq" style={{ width: "24px", height: "24px", fontSize: "10px" }}>
                     GF
                   </span>
@@ -870,11 +59,11 @@ export default function Negotiation() {
               </div>
             </div>
             <div style={{ display: "flex", gap: "10px" }}>
-              <button className="sa-btn sa-btn--inverse-outline">
+              <button className="sa-btn sa-btn--outline">
                 <Icon name="download" size={20} />
                 Export thread
               </button>
-              <button className="sa-btn sa-btn--inverse">
+              <button className="sa-btn">
                 <Icon name="send" size={20} />
                 View deal
               </button>
@@ -893,8 +82,8 @@ export default function Negotiation() {
             </li>
           </ol>
         </nav>
-        <div className="wrap" style={{ display: "grid", gridTemplateColumns: "1fr 300px", gap: "24px", padding: "20px 0 80px" }}>
-          <div>
+        <div className="wrap" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 340px", gap: "5px", padding: "20px 0 80px" }}>
+          <div style={{ display: "flex", flexDirection: "column" }}>
             <section className="sa-mp" aria-label="Negotiation for QT-2026-0412" style={{ boxShadow: "none", border: "1px solid var(--grey-200)" }}>
               <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center", paddingBottom: "16px", borderBottom: "1px solid var(--grey-200)" }}>
                 <button className="sa-btn sa-btn--sm" style={{ boxShadow: "0 0 0 4px var(--action-soft)" }}>
@@ -1056,23 +245,51 @@ export default function Negotiation() {
               </form>
             </section>
           </div>
-          <div style={{ display: "grid", gap: "16px", alignSelf: "start", position: "sticky", top: "24px" }}>
-            <div className="sa-card" style={{ display: "grid", gap: "12px", padding: "16px" }}>
+          <div style={{ display: "grid", gap: "5px", alignSelf: "start", position: "sticky", top: "88px" }}>
+            <div className="neg-hero">
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <strong style={{ font: "600 14px/20px var(--font-sans)" }}>
+                <span className="neg-k">
                   Deal snapshot
-                </strong>
-                <span className="sa-badge sa-badge--warning ic-row">
+                </span>
+                <span className="neg-pill">
                   <Icon name="handshake" size={20} />
                   Round 2
                 </span>
               </div>
+              <div className="neg-price">
+                <span className="sa-mono">
+                  USD 1,205
+                </span>
+                <small>
+                  / MT &middot; latest offer
+                </small>
+              </div>
+              <div className="neg-total">
+                Total
+                {' '}
+                <b className="sa-mono">
+                  USD 361,500
+                </b>
+              </div>
+              <div className="neg-chips">
+                <span>
+                  300 MT
+                </span>
+                <span>
+                  FOB Karachi
+                </span>
+                <span>
+                  30 / 70 payment
+                </span>
+              </div>
+            </div>
+            <div className="sa-card neg-card">
               <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-                <div style={{ width: "40px", height: "40px", borderRadius: "9px", background: "var(--grey-100)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--grey-400)", flex: "none" }}>
+                <div className="neg-ico">
                   <Icon name="package" size={20} />
                 </div>
                 <div>
-                  <div style={{ font: "600 13px/18px var(--font-sans)" }}>
+                  <div style={{ font: "600 14px/20px var(--font-sans)" }}>
                     Basmati Rice 1121 Steam
                   </div>
                   <span className="sa-muted" style={{ font: "400 12px/16px var(--font-sans)" }}>
@@ -1080,57 +297,35 @@ export default function Negotiation() {
                   </span>
                 </div>
               </div>
-              <table className="sa-table">
-                <tbody>
-                  <tr>
-                    <td>
-                      Quantity
-                    </td>
-                    <td className="num sa-mono">
-                      300 MT
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>
-                      Incoterm
-                    </td>
-                    <td className="num sa-mono">
-                      FOB Karachi
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>
-                      Latest offer
-                    </td>
-                    <td className="num sa-mono" style={{ color: "var(--primary-900)", fontWeight: "700" }}>
-                      USD 1,205 / MT
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>
-                      Total value
-                    </td>
-                    <td className="num sa-mono" style={{ fontWeight: "700" }}>
-                      USD 361,500
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-              <div style={{ display: "flex", alignItems: "center", gap: "10px", paddingTop: "2px" }}>
-                <span className="sa-avatar sa-avatar--sq" style={{ width: "32px", height: "32px", fontSize: "12px" }}>
-                  AN
-                </span>
+              <div className="neg-people">
                 <div>
-                  <div style={{ font: "600 13px/18px var(--font-sans)" }}>
-                    Al Noor Foods
-                  </div>
-                  <span className="sa-badge sa-badge--success ic-row">
-                    <Icon name="shield" size={20} />
-                    Verified · 4 levels
+                  <span className="sa-avatar sa-avatar--sq" style={{ width: "32px", height: "32px", fontSize: "12px" }}>
+                    AN
                   </span>
+                  <div>
+                    <b>
+                      Al Noor Foods
+                    </b>
+                    <span>
+                      Exporter &middot; Lahore
+                    </span>
+                  </div>
+                </div>
+                <div>
+                  <span className="sa-avatar sa-avatar--sq" style={{ width: "32px", height: "32px", fontSize: "12px" }}>
+                    GF
+                  </span>
+                  <div>
+                    <b>
+                      Gulf Foods Trading
+                    </b>
+                    <span>
+                      Importer &middot; Dubai
+                    </span>
+                  </div>
                 </div>
               </div>
-              <div className="btn-row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
                 <a className="sa-btn sa-btn--outline sa-btn--sm" href="/account">
                   <Icon name="building" size={20} />
                   Profile
@@ -1141,141 +336,135 @@ export default function Negotiation() {
                 </button>
               </div>
             </div>
-            <div className="sa-card" style={{ padding: "4px 0" }}>
-              <div>
-                <button type="button" className="sa-acc__btn" style={{ background: "transparent", padding: "14px 16px" }} aria-expanded="true">
-                  <span className="ic-row" style={{ gap: "8px" }}>
+            <div className="sa-card neg-card">
+              <div className="neg-h">
+                <span className="ic-row">
+                  <Icon name="clock" size={20} />
+                  Progress
+                </span>
+                <span className="sa-badge sa-badge--pill">
+                  2 of 4
+                </span>
+              </div>
+              <ol className="sa-timeline">
+                <li className="sa-tl sa-tl--done">
+                  <span className="sa-tl__dot">
+                    <Icon name="check" size={20} />
+                  </span>
+                  <div>
+                    <div className="sa-tl__title">
+                      RFQ posted
+                    </div>
+                    <div className="sa-tl__meta">
+                      10 Nov 2026
+                    </div>
+                  </div>
+                </li>
+                <li className="sa-tl sa-tl--done">
+                  <span className="sa-tl__dot">
+                    <Icon name="check" size={20} />
+                  </span>
+                  <div>
+                    <div className="sa-tl__title">
+                      Initial quotation received
+                    </div>
+                    <div className="sa-tl__meta">
+                      12 Nov 2026
+                    </div>
+                  </div>
+                </li>
+                <li className="sa-tl sa-tl--now">
+                  <span className="sa-tl__dot">
+                    <Icon name="clock" size={20} />
+                  </span>
+                  <div>
+                    <div className="sa-tl__title">
+                      Negotiating &middot; round 2
+                    </div>
+                    <div className="sa-tl__meta">
+                      Awaiting Gulf Foods&rsquo; response
+                    </div>
+                  </div>
+                </li>
+                <li className="sa-tl">
+                  <span className="sa-tl__dot">
+                    <Icon name="shield" size={20} />
+                  </span>
+                  <div>
+                    <div className="sa-tl__title">
+                      Confirm &amp; generate contract
+                    </div>
+                    <div className="sa-tl__meta">
+                      Pending
+                    </div>
+                  </div>
+                </li>
+              </ol>
+            </div>
+            <div className="sa-card neg-card">
+              <div className="neg-h">
+                <span className="ic-row">
+                  <Icon name="file" size={20} />
+                  Documents
+                </span>
+                <span className="sa-badge sa-badge--pill">
+                  3
+                </span>
+              </div>
+              <div style={{ display: "grid", gap: "8px" }}>
+                <a className="sa-doc" href="#" style={{ minHeight: "52px", padding: "8px 12px" }}>
+                  <span className="sa-doc__icon">
                     <Icon name="file" size={20} />
-                    Documents
-                    <span className="sa-badge sa-badge--pill" style={{ marginLeft: "4px" }}>
-                      3
+                  </span>
+                  <span className="sa-doc__meta">
+                    <span className="sa-doc__name" style={{ display: "block", fontSize: "13px" }}>
+                      Phytosanitary-2026.pdf
+                    </span>
+                    <span className="sa-doc__sub" style={{ display: "block" }}>
+                      880 KB
                     </span>
                   </span>
-                  <span className="acc-chev" style={{ display: "flex", transition: "transform var(--dur-in) var(--ease-pop)", transform: "rotate(180deg)" }}>
-                    <Icon name="chevron-down-duo" size={20} />
+                  <span className="sa-badge sa-badge--success ic-row">
+                    <Icon name="ok" size={20} />
+                    Valid
                   </span>
-                </button>
-                <div style={{ padding: "0 16px 14px", display: "block" }}>
-                  <div style={{ display: "grid", gap: "8px" }}>
-                    <a className="sa-doc" href="#" style={{ minHeight: "52px", padding: "8px 12px" }}>
-                      <span className="sa-doc__icon">
-                        <Icon name="file" size={20} />
-                      </span>
-                      <span className="sa-doc__meta">
-                        <span className="sa-doc__name" style={{ display: "block", fontSize: "13px" }}>
-                          Phytosanitary-2026.pdf
-                        </span>
-                        <span className="sa-doc__sub" style={{ display: "block" }}>
-                          880 KB
-                        </span>
-                      </span>
-                      <span className="sa-badge sa-badge--success ic-row">
-                        <Icon name="ok" size={20} />
-                        Valid
-                      </span>
-                    </a>
-                    <a className="sa-doc" href="#" style={{ minHeight: "52px", padding: "8px 12px" }}>
-                      <span className="sa-doc__icon">
-                        <Icon name="file" size={20} />
-                      </span>
-                      <span className="sa-doc__meta">
-                        <span className="sa-doc__name" style={{ display: "block", fontSize: "13px" }}>
-                          Revised-quotation-r2.pdf
-                        </span>
-                        <span className="sa-doc__sub" style={{ display: "block" }}>
-                          210 KB
-                        </span>
-                      </span>
-                      <Icon name="download" size={20} />
-                    </a>
-                    <a className="sa-doc" href="#" style={{ minHeight: "52px", padding: "8px 12px" }}>
-                      <span className="sa-doc__icon">
-                        <Icon name="file" size={20} />
-                      </span>
-                      <span className="sa-doc__meta">
-                        <span className="sa-doc__name" style={{ display: "block", fontSize: "13px" }}>
-                          ISO-22000-certificate.pdf
-                        </span>
-                        <span className="sa-doc__sub" style={{ display: "block" }}>
-                          1.2 MB
-                        </span>
-                      </span>
-                      <span className="sa-badge sa-badge--success ic-row">
-                        <Icon name="ok" size={20} />
-                        Valid
-                      </span>
-                    </a>
-                  </div>
-                </div>
+                </a>
+                <a className="sa-doc" href="#" style={{ minHeight: "52px", padding: "8px 12px" }}>
+                  <span className="sa-doc__icon">
+                    <Icon name="file" size={20} />
+                  </span>
+                  <span className="sa-doc__meta">
+                    <span className="sa-doc__name" style={{ display: "block", fontSize: "13px" }}>
+                      Revised-quotation-r2.pdf
+                    </span>
+                    <span className="sa-doc__sub" style={{ display: "block" }}>
+                      210 KB
+                    </span>
+                  </span>
+                  <Icon name="download" size={20} />
+                </a>
+                <a className="sa-doc" href="#" style={{ minHeight: "52px", padding: "8px 12px" }}>
+                  <span className="sa-doc__icon">
+                    <Icon name="file" size={20} />
+                  </span>
+                  <span className="sa-doc__meta">
+                    <span className="sa-doc__name" style={{ display: "block", fontSize: "13px" }}>
+                      ISO-22000-certificate.pdf
+                    </span>
+                    <span className="sa-doc__sub" style={{ display: "block" }}>
+                      1.2 MB
+                    </span>
+                  </span>
+                  <span className="sa-badge sa-badge--success ic-row">
+                    <Icon name="ok" size={20} />
+                    Valid
+                  </span>
+                </a>
               </div>
-              <div className="sa-divider" style={{ margin: "0" }} />
-              <div>
-                <button type="button" className="sa-acc__btn" style={{ background: "transparent", padding: "14px 16px" }} aria-expanded="false">
-                  <span className="ic-row" style={{ gap: "8px" }}>
-                    <Icon name="clock" size={20} />
-                    Status
-                  </span>
-                  <span className="acc-chev" style={{ display: "flex", transition: "transform var(--dur-in) var(--ease-pop)" }}>
-                    <Icon name="chevron-down-duo" size={20} />
-                  </span>
-                </button>
-                <div style={{ padding: "0 16px 14px", display: "none" }}>
-                  <ol className="sa-timeline">
-                    <li className="sa-tl sa-tl--done">
-                      <span className="sa-tl__dot">
-                        <Icon name="check" size={20} />
-                      </span>
-                      <div>
-                        <div className="sa-tl__title">
-                          RFQ posted
-                        </div>
-                        <div className="sa-tl__meta">
-                          10 Nov 2026
-                        </div>
-                      </div>
-                    </li>
-                    <li className="sa-tl sa-tl--done">
-                      <span className="sa-tl__dot">
-                        <Icon name="check" size={20} />
-                      </span>
-                      <div>
-                        <div className="sa-tl__title">
-                          Initial quotation received
-                        </div>
-                        <div className="sa-tl__meta">
-                          12 Nov 2026
-                        </div>
-                      </div>
-                    </li>
-                    <li className="sa-tl sa-tl--now">
-                      <span className="sa-tl__dot">
-                        <Icon name="clock" size={20} />
-                      </span>
-                      <div>
-                        <div className="sa-tl__title">
-                          Negotiating &middot; round 2
-                        </div>
-                        <div className="sa-tl__meta">
-                          Awaiting Gulf Foods&rsquo; response
-                        </div>
-                      </div>
-                    </li>
-                    <li className="sa-tl">
-                      <span className="sa-tl__dot">
-                        <Icon name="shield" size={20} />
-                      </span>
-                      <div>
-                        <div className="sa-tl__title">
-                          Confirm &amp; generate contract
-                        </div>
-                        <div className="sa-tl__meta">
-                          Pending
-                        </div>
-                      </div>
-                    </li>
-                  </ol>
-                </div>
-              </div>
+              <a href="#" className="neg-more">
+                View all documents
+                <Icon name="arrow-right" size={20} />
+              </a>
             </div>
           </div>
         </div>
@@ -1450,7 +639,7 @@ export default function Negotiation() {
       <footer className="sa-footer">
         <div className="wrap" style={{ display: "flex", gap: "56px", flexWrap: "wrap", alignItems: "flex-start", justifyContent: "space-between" }}>
           <div style={{ maxWidth: "300px", display: "grid", gap: "12px" }}>
-            <BrandLogo />
+            <BrandLogo variant="white" />
             <span>
               Find verified exporters, request quotations and negotiate with every document in one place.
             </span>

@@ -7,6 +7,7 @@ export const ROOT = fileURLToPath(new URL('..', import.meta.url));
 export const DB_SERVICES = [
   { name: 'identity', schema: 'identity', dir: 'apps/backend/services/identity-service', port: 4001 },
   { name: 'company', schema: 'company', dir: 'apps/backend/services/company-service', port: 4002 },
+  { name: 'catalog', schema: 'catalog', dir: 'apps/backend/services/catalog-service', port: 4003 },
 ] as const;
 
 export const GATEWAY = {

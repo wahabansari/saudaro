@@ -1,12 +1,18 @@
 import {
   authPayloadSchema,
+  catalogFiltersSchema,
   companySchema,
+  exporterProfileSchema,
+  navigationSchema,
+  productDetailSchema,
+  productPageSchema,
   createCompanyInput,
   loginInput,
   logoutInput,
   refreshInput,
   registerInput,
 } from '@saudaro/api-contracts';
+import { NotFoundError } from '@saudaro/error-handling';
 import { z } from '@saudaro/validation';
 import { GATEWAY_VERSION } from '../config/env.ts';
 import type { GatewayContext } from '../context/context.ts';
@@ -17,6 +23,72 @@ const VERSION = GATEWAY_VERSION;
 
 const identity = (ctx: GatewayContext, path: string, body: unknown) =>
   ({ service: 'identity-service', method: 'POST', path: `/v1/auth/${path}`, requestId: ctx.requestId, correlationId: ctx.correlationId, body }) as const;
+
+/** GraphQL ProductFilterInput as received (every field optional). */
+interface ProductFilterArgs {
+  search?: string | null;
+  categories?: string[] | null;
+  subcategories?: string[] | null;
+  incoterm?: string | null;
+  verifiedOnly?: boolean | null;
+  sampleOnly?: boolean | null;
+  documentsOnly?: boolean | null;
+  priceMin?: number | null;
+  priceMax?: number | null;
+  moqMin?: number | null;
+  moqMax?: number | null;
+  supplierTypes?: string[] | null;
+  minYears?: number | null;
+  limit?: number | null;
+  offset?: number | null;
+}
+
+/** Query string of GET /v1/products. The catalog service validates it again (lists are comma-separated). */
+function productQuery(filter: ProductFilterArgs | null | undefined): string {
+  const params = new URLSearchParams();
+  const set = (key: string, value: string | number | boolean | null | undefined) => {
+    if (value !== null && value !== undefined && value !== '' && value !== false) params.set(key, String(value));
+  };
+  const f = filter ?? {};
+  set('search', f.search);
+  set('category', f.categories?.join(','));
+  set('subcategory', f.subcategories?.join(','));
+  set('incoterm', f.incoterm);
+  set('verifiedOnly', f.verifiedOnly);
+  set('sampleOnly', f.sampleOnly);
+  set('documentsOnly', f.documentsOnly);
+  set('priceMin', f.priceMin);
+  set('priceMax', f.priceMax);
+  set('moqMin', f.moqMin);
+  set('moqMax', f.moqMax);
+  set('supplierType', f.supplierTypes?.join(','));
+  set('minYears', f.minYears);
+  set('limit', f.limit);
+  set('offset', f.offset);
+  const query = params.toString();
+  return query ? `?${query}` : '';
+}
+
+/** Public catalog read: a service call without a user token. */
+const catalog = <T>(ctx: GatewayContext, path: string, schema: z.ZodType<T>) =>
+  ctx.services.call({
+    service: 'catalog-service',
+    method: 'GET',
+    path,
+    requestId: ctx.requestId,
+    correlationId: ctx.correlationId,
+    schema,
+  });
+
+/** An unknown slug is an expected outcome for a public page, so it is null rather than an error. */
+const orNull = async <T>(call: Promise<T>): Promise<T | null> => {
+  try {
+    return await call;
+  } catch (error) {
+    if (error instanceof NotFoundError) return null;
+    throw error;
+  }
+};
 
 /**
  * Resolvers are THIN: authenticate/authorise, validate, call a typed service client, shape the result.
@@ -29,6 +101,16 @@ export const resolvers = {
       const claims = requireAuth(ctx);
       return { userId: claims.sub, companyId: claims.cid ?? null, permissions: claims.perms };
     },
+    navigation: (_root: unknown, _args: unknown, ctx: GatewayContext) =>
+      catalog(ctx, '/v1/navigation', navigationSchema),
+    catalogFilters: (_root: unknown, _args: unknown, ctx: GatewayContext) =>
+      catalog(ctx, '/v1/catalog/filters', catalogFiltersSchema),
+    products: (_root: unknown, args: { filter?: ProductFilterArgs | null }, ctx: GatewayContext) =>
+      catalog(ctx, `/v1/products${productQuery(args.filter)}`, productPageSchema),
+    product: (_root: unknown, args: { slug: string }, ctx: GatewayContext) =>
+      orNull(catalog(ctx, `/v1/products/${encodeURIComponent(args.slug)}`, productDetailSchema)),
+    exporter: (_root: unknown, args: { slug: string }, ctx: GatewayContext) =>
+      orNull(catalog(ctx, `/v1/exporters/${encodeURIComponent(args.slug)}`, exporterProfileSchema)),
     myCompanies: (_root: unknown, _args: unknown, ctx: GatewayContext) => {
       requireAuth(ctx);
       return ctx.services.call({
