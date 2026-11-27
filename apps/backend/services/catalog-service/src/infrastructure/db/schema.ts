@@ -123,6 +123,10 @@ export const exporters = catalogDb.table(
     responseHours: integer().notNull(),
     completedDeals: integer().notNull().default(0),
     about: text().notNull().default(''),
+    /** Province or territory the exporter is registered in; the directory filters by it. */
+    region: text().notNull().default(''),
+    /** Product focus tags shown on the directory card, e.g. Rice & Grains, Spices. */
+    focus: text().array().notNull().default(sql`ARRAY[]::text[]`),
     /** Certification labels shown on the exporter and its product pages, e.g. ISO 22000, Halal. */
     certifications: text().array().notNull().default(sql`ARRAY[]::text[]`),
   },

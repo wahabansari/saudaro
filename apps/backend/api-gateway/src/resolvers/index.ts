@@ -2,6 +2,7 @@ import {
   authPayloadSchema,
   catalogFiltersSchema,
   companySchema,
+  exporterPageSchema,
   exporterProfileSchema,
   navigationSchema,
   productDetailSchema,
@@ -111,6 +112,18 @@ export const resolvers = {
       catalog(ctx, `/v1/products${productQuery(args.filter)}`, productPageSchema),
     product: (_root: unknown, args: { slug: string }, ctx: GatewayContext) =>
       orNull(catalog(ctx, `/v1/products/${encodeURIComponent(args.slug)}`, productDetailSchema)),
+    exporters: (
+      _root: unknown,
+      args: { filter?: { search?: string | null; region?: string | null; sort?: string | null; limit?: number | null; offset?: number | null } | null },
+      ctx: GatewayContext,
+    ) => {
+      const params = new URLSearchParams();
+      for (const [key, value] of Object.entries(args.filter ?? {})) {
+        if (value !== null && value !== undefined && value !== '') params.set(key, String(value));
+      }
+      const query = params.toString();
+      return catalog(ctx, `/v1/exporters${query ? `?${query}` : ''}`, exporterPageSchema);
+    },
     exporter: (_root: unknown, args: { slug: string }, ctx: GatewayContext) =>
       orNull(catalog(ctx, `/v1/exporters/${encodeURIComponent(args.slug)}`, exporterProfileSchema)),
     myCompanies: (_root: unknown, _args: unknown, ctx: GatewayContext) => {

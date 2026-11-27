@@ -163,6 +163,34 @@ export const exporterSummarySchema = z.object({
 });
 export type ExporterSummary = z.infer<typeof exporterSummarySchema>;
 
+export const EXPORTER_SORTS = ['best', 'top-rated', 'fastest', 'newest'] as const;
+
+/** Query-string form of the exporter directory filter (GET /v1/exporters). */
+export const exporterFilterQuery = z.object({
+  search: z.string().trim().max(100).optional(),
+  region: z.string().trim().max(60).optional(),
+  sort: z.enum(EXPORTER_SORTS).default('best'),
+  limit: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
+  offset: z.coerce.number().int().min(0).max(100_000).default(0),
+});
+export type ExporterFilterQuery = z.infer<typeof exporterFilterQuery>;
+
+export const exporterCardSchema = exporterSummarySchema.extend({
+  region: z.string(),
+  focus: z.array(z.string()),
+  certifications: z.array(z.string()),
+});
+export type ExporterCard = z.infer<typeof exporterCardSchema>;
+
+export const exporterPageSchema = z.object({
+  items: z.array(exporterCardSchema),
+  total: z.number().int().min(0),
+  /** Exporters with at least one completed verification level (all regions). */
+  verifiedTotal: z.number().int().min(0),
+  regions: z.array(z.object({ name: z.string(), exporterCount: z.number().int().min(0) })),
+});
+export type ExporterPage = z.infer<typeof exporterPageSchema>;
+
 export const productDetailSchema = productCardSchema.extend({
   description: z.string(),
   hsCode: z.string(),
@@ -185,6 +213,8 @@ export type ProductDetail = z.infer<typeof productDetailSchema>;
 
 export const exporterProfileSchema = exporterSummarySchema.extend({
   about: z.string(),
+  region: z.string(),
+  focus: z.array(z.string()),
   countryCode: z.string(),
   certifications: z.array(z.string()),
   products: z.array(productCardSchema),

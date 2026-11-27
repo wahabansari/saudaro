@@ -1,5 +1,7 @@
 import type {
   CatalogFilters,
+  ExporterFilter,
+  ExporterPage,
   ExporterProfile,
   Navigation,
   ProductDetail,
@@ -56,6 +58,11 @@ const PRODUCT_QUERY = `query Product($slug: String!) { product(slug: $slug) {
   reviewCount
   related { ${PRODUCT_CARD} }
 } }`;
+const EXPORTERS_QUERY = `query Exporters($filter: ExporterFilterInput) { exporters(filter: $filter) {
+  total verifiedTotal
+  regions { name exporterCount }
+  items { ${EXPORTER_SUMMARY} region focus certifications }
+} }`;
 const EXPORTER_QUERY = `query Exporter($slug: String!) { exporter(slug: $slug) {
   ${EXPORTER_SUMMARY} countryCode about certifications
   products { ${PRODUCT_CARD} }
@@ -99,6 +106,9 @@ export const fetchProducts = async (filter: ProductFilter, signal?: AbortSignal)
 /** Null when the slug is unknown. */
 export const fetchProduct = async (slug: string, signal?: AbortSignal): Promise<ProductDetail | null> =>
   (await request<{ product: ProductDetail | null }>(PRODUCT_QUERY, { slug }, signal)).product;
+
+export const fetchExporters = async (filter: ExporterFilter, signal?: AbortSignal): Promise<ExporterPage> =>
+  (await request<{ exporters: ExporterPage }>(EXPORTERS_QUERY, { filter }, signal)).exporters;
 
 /** Null when the slug is unknown. */
 export const fetchExporter = async (slug: string, signal?: AbortSignal): Promise<ExporterProfile | null> =>

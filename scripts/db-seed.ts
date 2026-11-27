@@ -1,5 +1,5 @@
 import pg from 'pg';
-import { seedCatalog } from '../apps/backend/services/catalog-service/src/seed/seed.ts';
+import { refreshNavigation, seedCatalog } from '../apps/backend/services/catalog-service/src/seed/seed.ts';
 import { DB_SERVICES, roleUrl } from './services.ts';
 
 /**
@@ -16,7 +16,8 @@ const client = new pg.Client({ connectionString: roleUrl(catalog, 'migrator') })
 await client.connect();
 try {
   const seeded = await seedCatalog(client, { force });
-  console.log(seeded ? 'catalog seeded' : 'catalog already has data, nothing seeded (use --force to reload)');
+  await refreshNavigation(client);
+  console.log(seeded ? 'catalog seeded' : 'catalog already has data, products kept (use --force to reload); header menus refreshed');
 } finally {
   await client.end();
 }

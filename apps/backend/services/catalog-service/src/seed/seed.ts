@@ -22,6 +22,46 @@ export const slugify = (value: string): string =>
 /** Quantity tiers start at the MOQ and at 4x and 12x of it. */
 const TIER_MULTIPLIERS = [1, 4, 12] as const;
 
+/** Inserts the header menus (nav_menus, nav_columns, nav_items). The caller owns the transaction. */
+async function insertNavigation(client: pg.ClientBase): Promise<void> {
+  for (const [menuIndex, menu] of NAV_MENUS.entries()) {
+    await client.query('insert into catalog.nav_menus (key, label, surfaces, position) values ($1, $2, $3, $4)', [
+      menu.key,
+      menu.label,
+      menu.surfaces,
+      menuIndex,
+    ]);
+    for (const [columnIndex, column] of menu.columns.entries()) {
+      const col = await client.query<{ id: string }>(
+        'insert into catalog.nav_columns (menu_key, title, tone, position) values ($1, $2, $3, $4) returning id',
+        [menu.key, column.title, column.tone, columnIndex],
+      );
+      for (const [itemIndex, item] of column.items.entries()) {
+        await client.query(
+          'insert into catalog.nav_items (column_id, title, description, href, position) values ($1, $2, $3, $4, $5)',
+          [col.rows[0]?.id, item.title, item.description, item.href, itemIndex],
+        );
+      }
+    }
+  }
+}
+
+/**
+ * Replaces the header menus with the ones in navigation.ts. Menus are site configuration that lives in the
+ * repository, so unlike the demo products this runs on every seed, keeping an existing database in step.
+ */
+export async function refreshNavigation(client: pg.ClientBase): Promise<void> {
+  await client.query('BEGIN');
+  try {
+    await client.query('delete from catalog.nav_menus');
+    await insertNavigation(client);
+    await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  }
+}
+
 /**
  * Inserts the demo catalog (navigation, categories, incoterms, exporters, products with price tiers, documents
  * and reviews) in ONE transaction. It only runs against an EMPTY catalog, so real data is never overwritten;
@@ -52,26 +92,7 @@ export async function seedCatalog(client: pg.ClientBase, options: { force?: bool
       ]);
     }
 
-    for (const [menuIndex, menu] of NAV_MENUS.entries()) {
-      await client.query('insert into catalog.nav_menus (key, label, surfaces, position) values ($1, $2, $3, $4)', [
-        menu.key,
-        menu.label,
-        menu.surfaces,
-        menuIndex,
-      ]);
-      for (const [columnIndex, column] of menu.columns.entries()) {
-        const col = await client.query<{ id: string }>(
-          'insert into catalog.nav_columns (menu_key, title, tone, position) values ($1, $2, $3, $4) returning id',
-          [menu.key, column.title, column.tone, columnIndex],
-        );
-        for (const [itemIndex, item] of column.items.entries()) {
-          await client.query(
-            'insert into catalog.nav_items (column_id, title, description, href, position) values ($1, $2, $3, $4, $5)',
-            [col.rows[0]?.id, item.title, item.description, item.href, itemIndex],
-          );
-        }
-      }
-    }
+    await insertNavigation(client);
 
     const categoryIds = new Map<string, string>();
     const subcategoryIds = new Map<string, string>();
@@ -95,10 +116,10 @@ export async function seedCatalog(client: pg.ClientBase, options: { force?: bool
     for (const [index, e] of EXPORTERS.entries()) {
       const row = await client.query<{ id: string }>(
         `insert into catalog.exporters (slug, name, city, country_code, country_name, supplier_type,
-                years_in_business, member_since, verified_levels, rating, response_hours, completed_deals, about, certifications)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) returning id`,
+                years_in_business, member_since, verified_levels, rating, response_hours, completed_deals, about, certifications, region, focus)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) returning id`,
         [e.slug, e.name, e.city, e.countryCode, e.countryName, e.supplierType, e.yearsInBusiness, e.memberSince,
-          e.verifiedLevels, e.rating, e.responseHours, e.completedDeals, e.about, CERTIFICATIONS[e.slug] ?? []],
+          e.verifiedLevels, e.rating, e.responseHours, e.completedDeals, e.about, CERTIFICATIONS[e.slug] ?? [], e.region, e.focus],
       );
       const exporterId = row.rows[0]?.id as string;
       exporterIds.set(e.slug, exporterId);

@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it, inject } from 'vitest';
 import { generateSigningKey, TokenService } from '@saudaro/authentication';
 import {
   catalogFiltersSchema,
+  exporterPageSchema,
   exporterProfileSchema,
   HEADERS,
   navigationSchema,
@@ -117,6 +118,8 @@ describe('navigation', () => {
     expect(catalogMenu.columns.map((c) => c.title)).toEqual(NAV_MENUS[0]!.columns.map((c) => c.title));
     expect(catalogMenu.columns.at(-1)?.tone).toBe("grey");
     expect(nav.menus.filter((m) => m.surfaces.includes("app")).map((m) => m.key)).toEqual(["catalog", "exporters", "rfqs", "negotiations", "tracking", "help"]);
+    // every link of every menu points at a page of the site
+    for (const menu of nav.menus) for (const column of menu.columns) for (const item of column.items) expect(item.href).toMatch(/^\//);
     expect(nav.menus.filter((m) => m.surfaces.includes("public")).map((m) => m.key)).toEqual(["catalog", "exporters", "how-it-works", "trust-verification", "help"]);
     expect(catalogMenu.columns[0]?.items[0]).toEqual(NAV_MENUS[0]!.columns[0]!.items[0]);
   });
@@ -278,6 +281,56 @@ describe('product detail', () => {
     const res = await get('/v1/products/does-not-exist').expect(404);
     expect(res.body.error.code).toBe('PRODUCT_NOT_FOUND');
     await get('/v1/products/Bad_Slug!').expect(400);
+  });
+});
+
+describe('exporter directory', () => {
+  const directory = async (query = '') => exporterPageSchema.parse((await get(`/v1/exporters${query}`).expect(200)).body);
+
+  it('lists every exporter with region, focus tags and certifications, best verified first', async () => {
+    const page = await directory();
+    expect(page.total).toBe(EXPORTERS.length);
+    expect(page.items).toHaveLength(EXPORTERS.length);
+    const levels = page.items.map((e) => e.verifiedLevels ?? 0);
+    expect(levels).toEqual([...levels].sort((a, b) => b - a));
+    const alNoor = page.items.find((e) => e.slug === 'al-noor-foods')!;
+    expect(alNoor.region).toBe('Punjab');
+    expect(alNoor.focus).toEqual(['Rice & Grains', 'Spices']);
+    expect(alNoor.certifications).toEqual(['ISO 22000', 'Halal', 'HACCP', 'Phytosanitary']);
+    expect(page.verifiedTotal).toBe(EXPORTERS.filter((e) => e.verifiedLevels > 0).length);
+  });
+
+  it('counts exporters per region', async () => {
+    const page = await directory();
+    expect(page.regions.find((r) => r.name === 'Punjab')?.exporterCount).toBe(EXPORTERS.filter((e) => e.region === 'Punjab').length);
+    expect(page.regions.reduce((sum, r) => sum + r.exporterCount, 0)).toBe(EXPORTERS.length);
+  });
+
+  it('filters by region and searches name, city, focus and certification', async () => {
+    const sindh = await directory('?region=Sindh');
+    expect(sindh.items.length).toBeGreaterThan(0);
+    expect(sindh.items.every((e) => e.region === 'Sindh')).toBe(true);
+    expect((await directory('?search=sialkot')).items.map((e) => e.slug)).toEqual(['sialkot-surgical-works']);
+    expect((await directory('?search=ISO%2013485')).items.map((e) => e.slug).sort()).toEqual(['medsupply-co', 'sialkot-surgical-works']);
+    expect((await directory('?search=zzzz')).total).toBe(0);
+    expect((await directory('?search=%25')).total).toBe(0);
+  });
+
+  it('sorts by rating, reply time and membership', async () => {
+    const top = (await directory('?sort=top-rated')).items.map((e) => e.rating);
+    expect(top).toEqual([...top].sort((a, b) => b - a));
+    const fast = (await directory('?sort=fastest')).items.map((e) => e.responseHours);
+    expect(fast).toEqual([...fast].sort((a, b) => a - b));
+    const newest = (await directory('?sort=newest')).items.map((e) => e.memberSince);
+    expect(newest).toEqual([...newest].sort((a, b) => b - a));
+    await get('/v1/exporters?sort=random').expect(400);
+  });
+
+  it('paginates', async () => {
+    const first = await directory('?limit=4');
+    expect(first.items).toHaveLength(4);
+    expect(first.total).toBe(EXPORTERS.length);
+    expect((await directory('?limit=4&offset=1000')).items).toEqual([]);
   });
 });
 

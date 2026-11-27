@@ -92,7 +92,7 @@ const card = {
 describe('catalog operations', () => {
   it('every catalog operation is valid against the schema', () => {
     const schema = buildSchema(typeDefs);
-    for (const name of ['Navigation', 'CatalogFilters', 'Products', 'Product', 'Exporter'] as const) {
+    for (const name of ['Navigation', 'CatalogFilters', 'Products', 'Product', 'Exporter', 'Exporters'] as const) {
       expect(validate(schema, parse(OPERATIONS[name])), name).toEqual([]);
     }
   });
@@ -150,6 +150,22 @@ describe('catalog operations', () => {
     const gw = await gateway({ CATALOG_SERVICE_URL: catalog.url });
     await send(gw.app, OPERATIONS.Products, {});
     expect(catalog.seen[0]!.url).toBe('/v1/products');
+  });
+
+  it('exporters forwards the directory filter and returns the page with its regions', async () => {
+    const page = {
+      items: [{ slug: 'al-noor-foods', name: 'Al Noor Foods', city: 'Lahore', countryName: 'Pakistan', region: 'Punjab', focus: ['Rice & Grains'], certifications: ['ISO 22000'], supplierType: 'Manufacturer', yearsInBusiness: 11, memberSince: 2019, verifiedLevels: 4, rating: 4.8, reviewCount: 3, responseHours: 4, completedDeals: 214, productCount: 5 }],
+      total: 1,
+      verifiedTotal: 14,
+      regions: [{ name: 'Punjab', exporterCount: 11 }],
+    };
+    const catalog = await stub(() => ({ status: 200, body: page }));
+    const gw = await gateway({ CATALOG_SERVICE_URL: catalog.url });
+    const res = await send(gw.app, OPERATIONS.Exporters, { filter: { search: 'rice', region: 'Punjab', sort: 'top-rated', limit: 12 } });
+    expect(res.body.errors).toBeUndefined();
+    expect(res.body.data.exporters).toEqual(page);
+    expect(Object.fromEntries(new URL(catalog.seen[0]!.url, 'http://x').searchParams)).toEqual({ search: 'rice', region: 'Punjab', sort: 'top-rated', limit: '12' });
+    expect(catalog.seen[0]!.url.startsWith('/v1/exporters?')).toBe(true);
   });
 
   it('product and exporter are null for an unknown slug, not an error', async () => {

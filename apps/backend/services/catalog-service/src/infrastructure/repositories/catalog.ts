@@ -2,6 +2,8 @@ import type pg from 'pg';
 import type {
   CatalogFilters,
   Category,
+  ExporterFilterQuery,
+  ExporterPage,
   ExporterProfile,
   ExporterSummary,
   Navigation,
@@ -268,9 +270,64 @@ const toReview = (row: Row) => ({
   body: String(row.body),
 });
 
+const EXPORTER_ORDER_BY: Record<ExporterFilterQuery['sort'], string> = {
+  best: 'e.verified_levels desc, e.rating desc, e.name',
+  'top-rated': 'e.rating desc, e.verified_levels desc, e.name',
+  fastest: 'e.response_hours asc, e.rating desc, e.name',
+  newest: 'e.member_since desc, e.name',
+};
+
+/** The exporter directory: filtered by search text and region, ordered by the chosen sort. */
+export async function listExporters(pool: pg.Pool, filter: ExporterFilterQuery): Promise<ExporterPage> {
+  const params: unknown[] = [];
+  const conditions = ['true'];
+  if (filter.search) {
+    params.push(likePattern(filter.search));
+    const p = `$${params.length}`;
+    conditions.push(
+      `(e.name ilike ${p} or e.city ilike ${p} or array_to_string(e.focus, ' ') ilike ${p} or array_to_string(e.certifications, ' ') ilike ${p})`,
+    );
+  }
+  if (filter.region) {
+    params.push(filter.region);
+    conditions.push(`e.region = $${params.length}`);
+  }
+  const limitIndex = params.length + 1;
+  const [rows, regions, verified] = await Promise.all([
+    pool.query<Row>(
+      `select e.region, e.focus, e.certifications, ${SUMMARY_SELECT}, count(*) over()::int as total
+         from catalog.exporters e
+        where ${conditions.join(' and ')}
+        order by ${EXPORTER_ORDER_BY[filter.sort]}
+        limit $${limitIndex} offset $${limitIndex + 1}`,
+      [...params, filter.limit, filter.offset],
+    ),
+    pool.query<Row>(
+      "select region, count(*)::int as n from catalog.exporters where region <> '' group by region order by n desc, region",
+    ),
+    pool.query<Row>('select count(*)::int as n from catalog.exporters where verified_levels > 0'),
+  ]);
+  let total = rows.rows[0] ? num(rows.rows[0].total) : 0;
+  if (!rows.rows[0] && filter.offset > 0) {
+    const count = await pool.query<Row>(`select count(*)::int as n from catalog.exporters e where ${conditions.join(' and ')}`, params);
+    total = num(count.rows[0]?.n ?? 0);
+  }
+  return {
+    items: rows.rows.map((row) => ({
+      ...toSummary(row),
+      region: String(row.region),
+      focus: row.focus as string[],
+      certifications: row.certifications as string[],
+    })),
+    total,
+    verifiedTotal: num(verified.rows[0]?.n ?? 0),
+    regions: regions.rows.map((r) => ({ name: String(r.region), exporterCount: num(r.n) })),
+  };
+}
+
 export async function getExporter(pool: pg.Pool, slug: string): Promise<ExporterProfile> {
   const found = await pool.query<Row>(
-    `select e.id, e.about, e.country_code, e.certifications, ${SUMMARY_SELECT} from catalog.exporters e where e.slug = $1`,
+    `select e.id, e.about, e.country_code, e.certifications, e.region, e.focus, ${SUMMARY_SELECT} from catalog.exporters e where e.slug = $1`,
     [slug],
   );
   const row = found.rows[0];
@@ -297,6 +354,8 @@ export async function getExporter(pool: pg.Pool, slug: string): Promise<Exporter
     about: String(row.about),
     countryCode: String(row.country_code),
     certifications: row.certifications as string[],
+    region: String(row.region),
+    focus: row.focus as string[],
     products: products.rows.map(toCard),
     documents: docs.rows.map(toDocument),
     reviews: reviews.rows.map(toReview),

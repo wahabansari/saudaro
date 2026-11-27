@@ -1,0 +1,15 @@
+import EmbeddedPostgres from "embedded-postgres";
+import pg from "pg";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+const dir = mkdtempSync(join(tmpdir(), "saudaro-devpg-"));
+const server = new EmbeddedPostgres({ databaseDir: dir, user: "admin", password: "root123", port: 5432, persistent: false, initdbFlags: ["--encoding=UTF8", "--locale=C"], onLog: () => undefined, onError: () => undefined });
+await server.initialise();
+await server.start();
+const c = new pg.Client({ connectionString: "postgres://admin:root123@127.0.0.1:5432/postgres" });
+await c.connect();
+await c.query("create database saudaro_marketplace");
+await c.end();
+console.log("DEVDB READY " + dir);
+setInterval(() => {}, 1 << 30);

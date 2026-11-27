@@ -208,12 +208,14 @@ function CatalogView() {
   const categoryParam = params.get('category');
   const subParam = params.get('sub');
   const searchParam = params.get('q');
+  const verifiedParam = params.get('verified') === '1';
 
   const [filters, setFilters] = useState<Filters>(() => ({
     ...NO_FILTERS,
     query: searchParam ?? '',
     categories: categoryParam ? [categoryParam] : [],
     subcategories: subParam ? [subParam] : [],
+    verifiedOnly: verifiedParam,
   }));
   const [showAllCategories, setShowAllCategories] = useState(false);
   const [more, setMore] = useState<{ key: string; items: ProductCard[] }>({ key: '', items: [] });
@@ -233,9 +235,10 @@ function CatalogView() {
       ...current,
       categories: categoryParam ? [categoryParam] : [],
       subcategories: subParam ? [subParam] : [],
+      verifiedOnly: verifiedParam,
       query: searchParam ?? current.query,
     }));
-  }, [categoryParam, subParam, searchParam]);
+  }, [categoryParam, subParam, searchParam, verifiedParam]);
 
   const applied = useDebounced(filters, SEARCH_DEBOUNCE_MS);
   const apiFilter = useMemo(() => toApiFilter(applied), [applied]);

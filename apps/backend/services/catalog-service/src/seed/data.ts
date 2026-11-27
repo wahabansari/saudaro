@@ -39,20 +39,28 @@ export interface SeedExporter {
   responseHours: number;
   completedDeals: number;
   about: string;
+  region: string;
+  focus: string[];
 }
 
 const PK = { countryCode: 'PK', countryName: 'Pakistan' } as const;
 
 export const EXPORTERS: SeedExporter[] = [
-  { slug: 'al-noor-foods', name: 'Al Noor Foods', city: 'Lahore', ...PK, supplierType: 'Manufacturer', yearsInBusiness: 11, memberSince: 2019, verifiedLevels: 4, rating: 4.8, responseHours: 4, completedDeals: 214, about: 'Exporter of basmati rice and specialty grains since 2014, shipping to 18 countries with full phytosanitary and halal certification on every lot.' },
-  { slug: 'indus-rice-mills', name: 'Indus Rice Mills', city: 'Sheikhupura', ...PK, supplierType: 'Manufacturer', yearsInBusiness: 18, memberSince: 2018, verifiedLevels: 4, rating: 4.7, responseHours: 6, completedDeals: 341, about: 'Family-run rice mill with its own paddy procurement, polishing and sorting lines. Bulk and retail packing for the Gulf, East Africa and Europe.' },
-  { slug: 'spice-route-exports', name: 'Spice Route Exports', city: 'Multan', ...PK, supplierType: 'Trading company', yearsInBusiness: 6, memberSince: 2021, verifiedLevels: 3, rating: 4.5, responseHours: 8, completedDeals: 96, about: 'Sourcing and grading of whole and ground spices from growers in Punjab and Sindh, with lab reports for every shipment.' },
-  { slug: 'khyber-minerals', name: 'Khyber Minerals', city: 'Peshawar', ...PK, supplierType: 'Manufacturer', yearsInBusiness: 8, memberSince: 2020, verifiedLevels: 3, rating: 4.6, responseHours: 12, completedDeals: 74, about: 'Miner and processor of Himalayan rock salt, supplying food-grade, bath and decorative grades in bulk and consumer packs.' },
-  { slug: 'faisal-textiles', name: 'Faisal Textiles', city: 'Faisalabad', ...PK, supplierType: 'Group / multi-factory', yearsInBusiness: 15, memberSince: 2022, verifiedLevels: 0, rating: 4.4, responseHours: 24, completedDeals: 58, about: 'Vertically integrated textile group: spinning, weaving, dyeing and finishing under one roof.' },
-  { slug: 'crescent-weavers', name: 'Crescent Weavers', city: 'Faisalabad', ...PK, supplierType: 'Group / multi-factory', yearsInBusiness: 21, memberSince: 2017, verifiedLevels: 4, rating: 4.9, responseHours: 3, completedDeals: 402, about: 'Woven cotton specialist with OEKO-TEX and BCI certified production and a strong export record to the EU.' },
-  { slug: 'medsupply-co', name: 'MedSupply Co', city: 'Karachi', ...PK, supplierType: 'Trading company', yearsInBusiness: 4, memberSince: 2023, verifiedLevels: 4, rating: 4.6, responseHours: 5, completedDeals: 63, about: 'Medical consumables and surgical supplies for hospitals and distributors, CE and ISO 13485 documented.' },
-  { slug: 'karachi-leather-works', name: 'Karachi Leather Works', city: 'Karachi', ...PK, supplierType: 'Manufacturer', yearsInBusiness: 13, memberSince: 2019, verifiedLevels: 3, rating: 4.5, responseHours: 10, completedDeals: 120, about: 'Tannery and finished leather goods manufacturer, LWG audited, supplying brands and wholesalers worldwide.' },
-  { slug: 'punjab-build-supply', name: 'Punjab Build Supply', city: 'Gujranwala', ...PK, supplierType: 'Trading company', yearsInBusiness: 9, memberSince: 2021, verifiedLevels: 2, rating: 4.3, responseHours: 16, completedDeals: 47, about: 'Construction materials and ceramics sourced from vetted factories, consolidated into container loads.' },
+  { slug: 'al-noor-foods', region: 'Punjab', focus: ['Rice & Grains','Spices'], name: 'Al Noor Foods', city: 'Lahore', ...PK, supplierType: 'Manufacturer', yearsInBusiness: 11, memberSince: 2019, verifiedLevels: 4, rating: 4.8, responseHours: 4, completedDeals: 214, about: 'Exporter of basmati rice and specialty grains since 2014, shipping to 18 countries with full phytosanitary and halal certification on every lot.' },
+  { slug: 'indus-rice-mills', region: 'Punjab', focus: ['Rice & Grains','Wheat'], name: 'Indus Rice Mills', city: 'Sheikhupura', ...PK, supplierType: 'Manufacturer', yearsInBusiness: 18, memberSince: 2018, verifiedLevels: 4, rating: 4.7, responseHours: 6, completedDeals: 341, about: 'Family-run rice mill with its own paddy procurement, polishing and sorting lines. Bulk and retail packing for the Gulf, East Africa and Europe.' },
+  { slug: 'spice-route-exports', region: 'Punjab', focus: ['Spices','Herbs'], name: 'Spice Route Exports', city: 'Multan', ...PK, supplierType: 'Trading company', yearsInBusiness: 6, memberSince: 2021, verifiedLevels: 3, rating: 4.5, responseHours: 8, completedDeals: 96, about: 'Sourcing and grading of whole and ground spices from growers in Punjab and Sindh, with lab reports for every shipment.' },
+  { slug: 'khyber-minerals', region: 'Khyber Pakhtunkhwa', focus: ['Rock salt','Minerals'], name: 'Khyber Minerals', city: 'Peshawar', ...PK, supplierType: 'Manufacturer', yearsInBusiness: 8, memberSince: 2020, verifiedLevels: 3, rating: 4.6, responseHours: 12, completedDeals: 74, about: 'Miner and processor of Himalayan rock salt, supplying food-grade, bath and decorative grades in bulk and consumer packs.' },
+  { slug: 'faisal-textiles', region: 'Punjab', focus: ['Denim','Knitwear'], name: 'Faisal Textiles', city: 'Faisalabad', ...PK, supplierType: 'Group / multi-factory', yearsInBusiness: 15, memberSince: 2022, verifiedLevels: 0, rating: 4.4, responseHours: 24, completedDeals: 58, about: 'Vertically integrated textile group: spinning, weaving, dyeing and finishing under one roof.' },
+  { slug: 'crescent-weavers', region: 'Punjab', focus: ['Woven fabric','Home textiles'], name: 'Crescent Weavers', city: 'Faisalabad', ...PK, supplierType: 'Group / multi-factory', yearsInBusiness: 21, memberSince: 2017, verifiedLevels: 4, rating: 4.9, responseHours: 3, completedDeals: 402, about: 'Woven cotton specialist with OEKO-TEX and BCI certified production and a strong export record to the EU.' },
+  { slug: 'medsupply-co', region: 'Sindh', focus: ['Medical consumables','PPE'], name: 'MedSupply Co', city: 'Karachi', ...PK, supplierType: 'Trading company', yearsInBusiness: 4, memberSince: 2023, verifiedLevels: 4, rating: 4.6, responseHours: 5, completedDeals: 63, about: 'Medical consumables and surgical supplies for hospitals and distributors, CE and ISO 13485 documented.' },
+  { slug: 'karachi-leather-works', region: 'Sindh', focus: ['Finished leather','Safety footwear'], name: 'Karachi Leather Works', city: 'Karachi', ...PK, supplierType: 'Manufacturer', yearsInBusiness: 13, memberSince: 2019, verifiedLevels: 3, rating: 4.5, responseHours: 10, completedDeals: 120, about: 'Tannery and finished leather goods manufacturer, LWG audited, supplying brands and wholesalers worldwide.' },
+  { slug: 'punjab-build-supply', region: 'Punjab', focus: ['Tiles','Cement'], name: 'Punjab Build Supply', city: 'Gujranwala', ...PK, supplierType: 'Trading company', yearsInBusiness: 9, memberSince: 2021, verifiedLevels: 2, rating: 4.3, responseHours: 16, completedDeals: 47, about: 'Construction materials and ceramics sourced from vetted factories, consolidated into container loads.' },
+  { slug: 'faisalabad-textile-mills', region: 'Punjab', focus: ['Woven fabric','Home textiles'], name: 'Faisalabad Textile Mills', city: 'Faisalabad', ...PK, supplierType: 'Group / multi-factory', yearsInBusiness: 19, memberSince: 2018, verifiedLevels: 4, rating: 4.7, responseHours: 8, completedDeals: 188, about: 'Spinning, weaving and finishing group supplying branded home textiles and fabric rolls, OEKO-TEX and GOTS certified.' },
+  { slug: 'sialkot-surgical-works', region: 'Punjab', focus: ['Surgical instruments'], name: 'Sialkot Surgical Works', city: 'Sialkot', ...PK, supplierType: 'Manufacturer', yearsInBusiness: 22, memberSince: 2019, verifiedLevels: 3, rating: 4.7, responseHours: 5, completedDeals: 156, about: 'Stainless steel surgical and dental instrument maker, ISO 13485 certified, shipping to distributors in the Gulf and Europe.' },
+  { slug: 'kasur-leather-co', region: 'Punjab', focus: ['Finished leather','Footwear'], name: 'Kasur Leather Co', city: 'Kasur', ...PK, supplierType: 'Manufacturer', yearsInBusiness: 17, memberSince: 2020, verifiedLevels: 3, rating: 4.5, responseHours: 10, completedDeals: 98, about: 'Tannery and footwear unit, LWG audited, supplying finished leather and leather footwear to brands and wholesalers.' },
+  { slug: 'multan-agro-exports', region: 'Punjab', focus: ['Mangoes','Citrus'], name: 'Multan Agro Exports', city: 'Multan', ...PK, supplierType: 'Trading company', yearsInBusiness: 9, memberSince: 2021, verifiedLevels: 3, rating: 4.6, responseHours: 6, completedDeals: 82, about: 'Fresh fruit exporter working with certified orchards, GlobalG.A.P. and phytosanitary documented for every consignment.' },
+  { slug: 'harvest-lane-ltd', region: 'Punjab', focus: ['Dehydrated vegetables'], name: 'Harvest Lane Ltd', city: 'Lahore', ...PK, supplierType: 'Manufacturer', yearsInBusiness: 12, memberSince: 2019, verifiedLevels: 4, rating: 4.8, responseHours: 4, completedDeals: 143, about: 'Dehydrated onion, garlic and vegetable flakes for food manufacturers, ISO 22000 and HACCP certified.' },
+  { slug: 'indus-pack-and-print', region: 'Sindh', focus: ['Packaging','Labels'], name: 'Indus Pack & Print', city: 'Karachi', ...PK, supplierType: 'Manufacturer', yearsInBusiness: 10, memberSince: 2022, verifiedLevels: 2, rating: 4.4, responseHours: 12, completedDeals: 51, about: 'Corrugated packaging, printed cartons and labels for export shipments, with private-label printing.' },
 ];
 
 export interface SeedProduct {
@@ -189,6 +197,12 @@ export const CERTIFICATIONS: Record<string, string[]> = {
   'medsupply-co': ['CE', 'ISO 13485'],
   'karachi-leather-works': ['LWG', 'ISO 14001'],
   'punjab-build-supply': ['ISO 9001'],
+  'faisalabad-textile-mills': ['OEKO-TEX', 'GOTS'],
+  'sialkot-surgical-works': ['ISO 13485'],
+  'kasur-leather-co': ['LWG audit'],
+  'multan-agro-exports': ['GlobalG.A.P.', 'Phyto'],
+  'harvest-lane-ltd': ['ISO 22000', 'HACCP'],
+  'indus-pack-and-print': ['ISO 9001'],
 };
 
 /** Standard terms offered by every exporter unless a product says otherwise. */

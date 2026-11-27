@@ -1,4 +1,4 @@
-// Navigation and category seed data (the content of the site header menus). Idempotent: see seed.ts.
+// Navigation and category seed data (the content of the site header menus).
 export interface SeedNavItem { title: string; description: string; href: string }
 export interface SeedNavColumn { title: string; tone: 'default' | 'grey'; items: SeedNavItem[] }
 /** public = the marketing header; app = the signed-in workspace header. Menus are ordered by their position overall. */
@@ -26,12 +26,12 @@ export const NAV_MENUS: SeedNavMenu[] = [
           {
             "title": "Verified exporters only",
             "description": "Document-checked sellers",
-            "href": "/catalog"
+            "href": "/catalog?verified=1"
           },
           {
             "title": "Trending RFQs",
             "description": "What buyers request now",
-            "href": "/rfqs"
+            "href": "/rfqs/trending"
           }
         ]
       },
@@ -47,7 +47,7 @@ export const NAV_MENUS: SeedNavMenu[] = [
           {
             "title": "Compare suppliers",
             "description": "Side-by-side quotes",
-            "href": "/catalog"
+            "href": "/compare-suppliers"
           },
           {
             "title": "Saved searches",
@@ -68,7 +68,7 @@ export const NAV_MENUS: SeedNavMenu[] = [
           {
             "title": "Contact support",
             "description": "We reply within a day",
-            "href": "/catalog"
+            "href": "/contact"
           }
         ]
       }
@@ -89,17 +89,17 @@ export const NAV_MENUS: SeedNavMenu[] = [
           {
             "title": "All exporters",
             "description": "Browse the directory",
-            "href": "/exporters/indus-rice-mills"
+            "href": "/exporters"
           },
           {
             "title": "Top rated exporters",
             "description": "Best document readiness",
-            "href": "/exporters/indus-rice-mills"
+            "href": "/exporters?sort=top-rated"
           },
           {
             "title": "Become a verified exporter",
             "description": "Create your profile",
-            "href": "/register"
+            "href": "/for-exporters"
           }
         ]
       },
@@ -110,17 +110,17 @@ export const NAV_MENUS: SeedNavMenu[] = [
           {
             "title": "Verification levels explained",
             "description": "What each level means",
-            "href": "/catalog"
+            "href": "/trust-verification"
           },
           {
             "title": "Exporter directory by region",
             "description": "Find sellers by country",
-            "href": "/exporters/indus-rice-mills"
+            "href": "/exporters#regions"
           },
           {
             "title": "Request a sample",
             "description": "Ask before you commit",
-            "href": "/catalog"
+            "href": "/contact"
           }
         ]
       },
@@ -136,7 +136,7 @@ export const NAV_MENUS: SeedNavMenu[] = [
           {
             "title": "Contact support",
             "description": "We reply within a day",
-            "href": "/catalog"
+            "href": "/contact"
           }
         ]
       }
@@ -166,7 +166,7 @@ export const NAV_MENUS: SeedNavMenu[] = [
           {
             "title": "RFQ templates",
             "description": "Start from a template",
-            "href": "/catalog"
+            "href": "/rfqs/new"
           }
         ]
       },
@@ -177,17 +177,17 @@ export const NAV_MENUS: SeedNavMenu[] = [
           {
             "title": "Draft RFQs",
             "description": "Finish what you started",
-            "href": "/catalog"
+            "href": "/rfqs"
           },
           {
             "title": "Quotation history",
             "description": "Past quotes",
-            "href": "/catalog"
+            "href": "/quotations"
           },
           {
             "title": "Closed RFQs",
             "description": "Awarded and expired",
-            "href": "/catalog"
+            "href": "/rfqs"
           }
         ]
       },
@@ -203,7 +203,7 @@ export const NAV_MENUS: SeedNavMenu[] = [
           {
             "title": "Contact support",
             "description": "We reply within a day",
-            "href": "/catalog"
+            "href": "/contact"
           }
         ]
       }
@@ -223,17 +223,17 @@ export const NAV_MENUS: SeedNavMenu[] = [
           {
             "title": "Active negotiations",
             "description": "Deals in progress",
-            "href": "/negotiation"
+            "href": "/negotiations"
           },
           {
             "title": "Awaiting my response",
             "description": "Needs your reply",
-            "href": "/catalog"
+            "href": "/negotiations"
           },
           {
             "title": "Negotiation guidelines",
             "description": "Best practices",
-            "href": "/negotiation"
+            "href": "/negotiations"
           }
         ]
       },
@@ -244,12 +244,12 @@ export const NAV_MENUS: SeedNavMenu[] = [
           {
             "title": "Dispute resolution",
             "description": "When talks stall",
-            "href": "/catalog"
+            "href": "/safety-disputes"
           },
           {
             "title": "Completed deals",
             "description": "Confirmed and closed",
-            "href": "/catalog"
+            "href": "/negotiations"
           }
         ]
       },
@@ -265,7 +265,7 @@ export const NAV_MENUS: SeedNavMenu[] = [
           {
             "title": "Contact support",
             "description": "We reply within a day",
-            "href": "/catalog"
+            "href": "/contact"
           }
         ]
       }
@@ -285,17 +285,17 @@ export const NAV_MENUS: SeedNavMenu[] = [
           {
             "title": "All shipments",
             "description": "Every confirmed deal",
-            "href": "/catalog"
+            "href": "/tracking"
           },
           {
             "title": "In production",
             "description": "Being prepared",
-            "href": "/catalog"
+            "href": "/tracking"
           },
           {
             "title": "In transit",
             "description": "On the way",
-            "href": "/catalog"
+            "href": "/tracking"
           }
         ]
       },
@@ -306,17 +306,17 @@ export const NAV_MENUS: SeedNavMenu[] = [
           {
             "title": "Customs documents",
             "description": "Clearance paperwork",
-            "href": "/catalog"
+            "href": "/customs-documents"
           },
           {
             "title": "Delivery exceptions",
             "description": "Delays and issues",
-            "href": "/catalog"
+            "href": "/tracking"
           },
           {
             "title": "Delivered",
             "description": "Completed shipments",
-            "href": "/catalog"
+            "href": "/tracking"
           }
         ]
       },
@@ -332,7 +332,7 @@ export const NAV_MENUS: SeedNavMenu[] = [
           {
             "title": "Contact support",
             "description": "We reply within a day",
-            "href": "/catalog"
+            "href": "/contact"
           }
         ]
       }
@@ -352,17 +352,17 @@ export const NAV_MENUS: SeedNavMenu[] = [
           {
             "title": "For importers",
             "description": "Post an RFQ, compare quotes",
-            "href": "/catalog"
+            "href": "/how-it-works"
           },
           {
             "title": "For exporters",
             "description": "List products, win buyers",
-            "href": "/catalog"
+            "href": "/for-exporters"
           },
           {
             "title": "Trade assurance",
             "description": "Protected, documented deals",
-            "href": "/catalog"
+            "href": "/trade-assurance"
           }
         ]
       },
@@ -373,17 +373,17 @@ export const NAV_MENUS: SeedNavMenu[] = [
           {
             "title": "Pricing & fees",
             "description": "Simple, transparent costs",
-            "href": "/catalog"
+            "href": "/pricing"
           },
           {
             "title": "Safety & disputes",
             "description": "How issues get resolved",
-            "href": "/catalog"
+            "href": "/safety-disputes"
           },
           {
             "title": "FAQs",
             "description": "Quick answers",
-            "href": "/catalog"
+            "href": "/faqs"
           }
         ]
       },
@@ -399,7 +399,7 @@ export const NAV_MENUS: SeedNavMenu[] = [
           {
             "title": "Contact support",
             "description": "We reply within a day",
-            "href": "/catalog"
+            "href": "/contact"
           }
         ]
       }
@@ -419,17 +419,17 @@ export const NAV_MENUS: SeedNavMenu[] = [
           {
             "title": "Verification levels",
             "description": "Four levels of proof",
-            "href": "/catalog"
+            "href": "/trust-verification"
           },
           {
             "title": "Trade assurance",
             "description": "Protected, documented deals",
-            "href": "/catalog"
+            "href": "/trade-assurance"
           },
           {
             "title": "Document checks",
             "description": "How files are reviewed",
-            "href": "/catalog"
+            "href": "/trust-verification"
           }
         ]
       },
@@ -440,17 +440,17 @@ export const NAV_MENUS: SeedNavMenu[] = [
           {
             "title": "Verified badges explained",
             "description": "Reading the badges",
-            "href": "/catalog"
+            "href": "/trust-verification"
           },
           {
             "title": "Appeal a decision",
             "description": "Dispute a result",
-            "href": "/catalog"
+            "href": "/safety-disputes"
           },
           {
             "title": "Report an issue",
             "description": "Flag a listing",
-            "href": "/catalog"
+            "href": "/safety-disputes"
           }
         ]
       },
@@ -466,7 +466,7 @@ export const NAV_MENUS: SeedNavMenu[] = [
           {
             "title": "Contact support",
             "description": "We reply within a day",
-            "href": "/catalog"
+            "href": "/contact"
           }
         ]
       }
@@ -487,17 +487,17 @@ export const NAV_MENUS: SeedNavMenu[] = [
           {
             "title": "Help center",
             "description": "Guides and articles",
-            "href": "/catalog"
+            "href": "/help"
           },
           {
             "title": "Contact support",
             "description": "Talk to our team",
-            "href": "/catalog"
+            "href": "/contact"
           },
           {
             "title": "Incoterms guide",
             "description": "All 11 rules explained",
-            "href": "/catalog"
+            "href": "/incoterms"
           }
         ]
       },
@@ -508,7 +508,7 @@ export const NAV_MENUS: SeedNavMenu[] = [
           {
             "title": "Shipping & customs help",
             "description": "Docs, duties, clearance",
-            "href": "/catalog"
+            "href": "/shipping-customs"
           },
           {
             "title": "Account help",
@@ -518,7 +518,7 @@ export const NAV_MENUS: SeedNavMenu[] = [
           {
             "title": "FAQs",
             "description": "Quick answers",
-            "href": "/catalog"
+            "href": "/faqs"
           }
         ]
       },
@@ -534,7 +534,7 @@ export const NAV_MENUS: SeedNavMenu[] = [
           {
             "title": "Contact support",
             "description": "We reply within a day",
-            "href": "/catalog"
+            "href": "/contact"
           }
         ]
       }

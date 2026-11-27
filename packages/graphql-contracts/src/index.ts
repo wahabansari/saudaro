@@ -168,6 +168,46 @@ export const typeDefs = /* GraphQL */ `
     body: String!
   }
 
+  type ExporterCard {
+    slug: String!
+    name: String!
+    city: String!
+    countryName: String!
+    region: String!
+    focus: [String!]!
+    certifications: [String!]!
+    supplierType: String!
+    yearsInBusiness: Int!
+    memberSince: Int!
+    verifiedLevels: Int
+    rating: Float!
+    reviewCount: Int!
+    responseHours: Int!
+    completedDeals: Int!
+    productCount: Int!
+  }
+
+  type RegionCount {
+    name: String!
+    exporterCount: Int!
+  }
+
+  type ExporterPage {
+    items: [ExporterCard!]!
+    total: Int!
+    verifiedTotal: Int!
+    regions: [RegionCount!]!
+  }
+
+  input ExporterFilterInput {
+    search: String
+    region: String
+    "best, top-rated, fastest or newest"
+    sort: String
+    limit: Int
+    offset: Int
+  }
+
   type ExporterSummary {
     slug: String!
     name: String!
@@ -241,6 +281,8 @@ export const typeDefs = /* GraphQL */ `
     completedDeals: Int!
     productCount: Int!
     about: String!
+    region: String!
+    focus: [String!]!
     certifications: [String!]!
     products: [ProductCard!]!
     documents: [ProductDocument!]!
@@ -300,6 +342,10 @@ export const typeDefs = /* GraphQL */ `
     An exporter profile with its products, documents and reviews; null when unknown. Public.
     """
     exporter(slug: String!): ExporterProfile
+    """
+    The exporter directory: search, region and sort. Public.
+    """
+    exporters(filter: ExporterFilterInput): ExporterPage!
   }
 
   type Mutation {
@@ -611,6 +657,36 @@ export const OPERATIONS = {
       incoterm
       documentsCount
       sampleAvailable
+    }
+  `,
+  Exporters: /* GraphQL */ `
+    query Exporters($filter: ExporterFilterInput) {
+      exporters(filter: $filter) {
+        total
+        verifiedTotal
+        regions {
+          name
+          exporterCount
+        }
+        items {
+          slug
+          name
+          city
+          countryName
+          region
+          focus
+          certifications
+          supplierType
+          yearsInBusiness
+          memberSince
+          verifiedLevels
+          rating
+          reviewCount
+          responseHours
+          completedDeals
+          productCount
+        }
+      }
     }
   `,
 } as const;

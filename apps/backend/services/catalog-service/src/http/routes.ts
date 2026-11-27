@@ -1,6 +1,6 @@
 import { Router, type Express } from 'express';
 import type pg from 'pg';
-import { productFilterQuery } from '@saudaro/api-contracts';
+import { exporterFilterQuery, productFilterQuery } from '@saudaro/api-contracts';
 import type { TokenService } from '@saudaro/authentication';
 import { asyncHandler } from '@saudaro/error-handling';
 import { requireCaller, requireServiceAuth } from '@saudaro/service-kit';
@@ -10,6 +10,7 @@ import {
   getExporter,
   getNavigation,
   getProduct,
+  listExporters,
   listProducts,
 } from '../infrastructure/repositories/catalog.ts';
 
@@ -55,6 +56,12 @@ export function mountRoutes(
     '/products/:slug',
     asyncHandler(async (req, res) => {
       res.json(await getProduct(pool, parseInput(slugParam, req.params.slug)));
+    }),
+  );
+  v1.get(
+    '/exporters',
+    asyncHandler(async (req, res) => {
+      res.json(await listExporters(pool, parseInput(exporterFilterQuery, req.query)));
     }),
   );
   v1.get(

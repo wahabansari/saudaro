@@ -144,6 +144,30 @@ export interface ExporterSummary {
   productCount: number;
 }
 
+export type ExporterSort = 'best' | 'top-rated' | 'fastest' | 'newest';
+
+export interface ExporterFilter {
+  search?: string;
+  region?: string;
+  sort?: ExporterSort;
+  limit?: number;
+  offset?: number;
+}
+
+export interface ExporterCard extends ExporterSummary {
+  region: string;
+  focus: string[];
+  certifications: string[];
+}
+
+export interface ExporterPage {
+  items: ExporterCard[];
+  total: number;
+  /** Exporters with at least one completed verification level (all regions). */
+  verifiedTotal: number;
+  regions: { name: string; exporterCount: number }[];
+}
+
 export interface ProductDetail extends ProductCard {
   subcategoryName: string | null;
   incotermPlace: string;
@@ -164,6 +188,8 @@ export interface ProductDetail extends ProductCard {
 }
 
 export interface ExporterProfile extends ExporterSummary {
+  region: string;
+  focus: string[];
   countryCode: string;
   about: string;
   certifications: string[];
