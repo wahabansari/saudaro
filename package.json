@@ -15,7 +15,10 @@
     "apps/frontend/web"
   ],
   "scripts": {
-    "dev": "tsx scripts/dev.ts",
+    "dev:web": "npm run dev -w @saudaro/web",
+    "dev:backend": "tsx scripts/dev.ts",
+    "dev": "tsx scripts/dev.ts --with-web",
+    "db:rls:generate": "tsx scripts/db-rls-generate.ts",
     "build": "tsx scripts/build.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",

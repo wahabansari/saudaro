@@ -6,7 +6,6 @@ export default tseslint.config(
       '**/dist/**',
       '**/coverage/**',
       '**/node_modules/**',
-      'backend/**',
       '**/migrations/**',
       'apps/frontend/web/{reference,src/icons,src/styles,.next}/**',
       'apps/frontend/web/tailwind.config.ts',

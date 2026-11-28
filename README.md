@@ -13,12 +13,11 @@ Apollo GraphQL, PostgreSQL, Drizzle).
 | Docker Compose, Dockerfile, CI workflow                                                                                                        | Written, YAML parses — **NOT executed** (no Docker on dev machine)                                 |
 | RabbitMQ relay, Redis, OpenTelemetry export to a collector                                                                                     | **Not wired / not verified** (tracing only tested in its no-op path)                               |
 | Authentication and companies: identity (register/login/refresh/logout/JWKS), company (create, membership, forced RLS), gateway operations      | Implemented; 245 tests incl. a real-HTTP end-to-end test; live run of the bundled processes passed |
-| Frontend                                                                                                                                       | Intentionally empty — design pending                                                               |
+| Frontend                                                                                                                                       | Next.js app in `apps/frontend/web`, served on port 3000                                             |
 | Other 12 services                                                                                                                              | Not started                                                                                        |
 
-`backend/` holds the complete 155-table database design (forced row-level security, 8 migrations, 79 tests). It is the
-reference for tables not yet served by a service and changes only through new additive migrations; see
-`docs/PROJECT_STRUCTURE.md` §5 for the migration map.
+The active database is split across the implemented service schemas under `apps/backend/services/*`. RLS migrations are
+owned by the relevant service and reviewed as SQL migrations.
 
 ## Quick start (no Docker)
 
@@ -34,7 +33,8 @@ Run the stack against a PostgreSQL you provide (see `docs/LOCAL_DEVELOPMENT.md`)
 npm run db:bootstrap     # roles + schemas (superuser URL from DATABASE_ADMIN_URL)
 npm run db:migrate
 npm run database-check   # proves least privilege + schema isolation
-npm run dev              # gateway :4000, identity :4001, company :4002
+npm run dev              # backend services plus the Next.js website :3000
+npm run db:rls:generate  # verify active service-owned RLS migrations
 npm run health-check
 ```
 

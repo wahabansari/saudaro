@@ -17,7 +17,7 @@ are running the backend.
 | `domain/COMMUNICATION_REPUTATION_ADMIN.md` | Modules L, M, N, O — messaging, reviews, notifications, administration        |
 | `DATA_DICTIONARY.md`                       | Generated: every column, key, index and policy of the built service schemas   |
 
-The full 155-table column-level dictionary of the designed database is `../backend/docs/DATABASE_REFERENCE.md`
+Database truth is owned by the active service schemas under `apps/backend/services/*` and their migrations.
 (generated; the ERD and design notes are next to it).
 
 ## Architecture and operations
@@ -42,4 +42,4 @@ The full 155-table column-level dictionary of the designed database is `../backe
 npm run docs:data-dictionary      # regenerates DATA_DICTIONARY.md from the real migrations
 ```
 
-The designed database's reference is regenerated with `npm run docs:generate` inside `backend/`.
+RLS migrations can be checked from the repository root with `npm run db:rls:generate`.

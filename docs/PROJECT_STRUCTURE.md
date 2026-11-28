@@ -1,6 +1,6 @@
 # Project Structure
 
-The directories below **exist on disk** (each leaf holds a `.gitkeep`). A directory is *not* an implemented service: the status column is the truth. `backend/` (the existing Fastify/Drizzle foundation, 71 passing tests) is **kept untouched** as the reference implementation until its contents are extracted (§5).
+The directories below exist on disk. A directory is not an implemented service: the status column is the truth. The active implementation is under `apps/backend` and `apps/frontend`.
 
 ## 1. Directory tree
 
@@ -37,7 +37,6 @@ saudaro/
 ├── docs/                              # architecture + operations documentation, ADR/
 ├── scripts/                           # dev, build, test, health-check, database-check (TypeScript)
 ├── .github/workflows/                 # CI/CD
-├── backend/                           # EXISTING foundation (Fastify, 155-table schema, 71 tests) — frozen reference
 └── root files: package.json (npm workspaces) · tsconfig.base.json · docker-compose.yml · .env.example · README.md
 ```
 
@@ -117,7 +116,7 @@ Infrastructure ports (proposed): PostgreSQL `5432` (container `saudaro-postgres`
 * Service → service: internal REST only for queries needing an immediate answer; otherwise RabbitMQ events (`event-contracts`).
 * No cross-schema FKs or joins. No shared tables. No distributed transactions (sagas).
 
-## 5. Migration map from the existing `backend/`
+## 5. Service migration status
 
 | Existing | Destination |
 |---|---|
@@ -132,4 +131,4 @@ Infrastructure ports (proposed): PostgreSQL `5432` (container `saudaro-postgres`
 | `backend/tests/**` (71 tests) | ported alongside the code they test; `backend/` stays green until the last test is ported |
 | `backend/docs/**` | merged into root `docs/` as each topic is re-written for the distributed design |
 
-Nothing in `backend/` is deleted without explicit approval.
+The old single-service reference backend has been removed. New database changes belong to the owning service under `apps/backend/services/*`.
