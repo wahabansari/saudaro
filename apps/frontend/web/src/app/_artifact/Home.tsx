@@ -3,7 +3,7 @@
 import { Icon } from '@/icons';
 import { SiteFooter } from '@/components/nav/SiteFooter';
 import { SiteHeader } from '@/components/nav/SiteHeader';
-import { HomeCategoryBand, HomeFeaturedProducts } from '@/components/home/HomeSections';
+import { HomeCategoryBand, HomeFeaturedProducts, HomeTopExporters } from '@/components/home/HomeSections';
 import type { CSSProperties } from 'react';
 import './site.css';
 
@@ -182,59 +182,6 @@ export default function Home() {
                       <Icon name="arrow-right" size={20} />
                     </a>
                   </div>
-                  <div className="sides-prev">
-                    <div className="pv-row">
-                      <span className="sa-mono" style={{ font: "400 11px/16px var(--font-mono)", color: "var(--grey-500)" }}>
-                        RFQ-2026-00418
-                      </span>
-                      <span className="sa-badge sa-badge--info">
-                        7 quotations
-                      </span>
-                    </div>
-                    <strong style={{ font: "600 16px/22px var(--font-sans)" }}>
-                      Basmati rice, 500 MT
-                    </strong>
-                    <div className="pv-q">
-                      <span>
-                        Al Noor Foods
-                      </span>
-                      <b>
-                        USD 1,180
-                      </b>
-                    </div>
-                    <div className="pv-q">
-                      <span>
-                        Khyber Foods
-                      </span>
-                      <b>
-                        USD 1,205
-                      </b>
-                    </div>
-                    <div className="pv-q">
-                      <span>
-                        Sindh Agro
-                      </span>
-                      <b>
-                        USD 1,230
-                      </b>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="bc w2">
-                <div className="sx-card" style={{ height: "100%", display: "flex", flexDirection: "column", gap: "12px" }}>
-                  <span className="sx-kicker" style={{ margin: "0" }}>
-                    Exporter profile
-                  </span>
-                  <strong style={{ font: "600 44px/48px var(--font-mono)", letterSpacing: "-0.02em", color: "var(--primary-900)" }}>
-                    8 / 8
-                  </strong>
-                  <span className="bc-sub">
-                    Document readiness is shown on every profile, so buyers see it before they quote.
-                  </span>
-                  <div className="sa-progress" style={{ marginTop: "auto" }}>
-                    <div className="sa-progress__bar" style={{ width: "100%" }} />
-                  </div>
                 </div>
               </div>
               <div className="bc w2">
@@ -274,40 +221,6 @@ export default function Home() {
                     <i />
                     <i />
                   </div>
-                  <div className="sides-prev sides-prev--g">
-                    <div className="pv-row">
-                      <strong style={{ font: "600 15px/20px var(--font-sans)", color: "#fff" }}>
-                        Al Noor Foods
-                      </strong>
-                      <span className="sa-badge" style={{ background: "rgba(255,255,255,.16)", color: "#fff", borderColor: "rgba(255,255,255,.25)" }}>
-                        Verified · 4 levels
-                      </span>
-                    </div>
-                    <div className="pv-q pv-q--g">
-                      <span>
-                        Registration
-                      </span>
-                      <b>
-                        Verified
-                      </b>
-                    </div>
-                    <div className="pv-q pv-q--g">
-                      <span>
-                        Export licence
-                      </span>
-                      <b>
-                        Verified
-                      </b>
-                    </div>
-                    <div className="pv-q pv-q--g">
-                      <span>
-                        ISO 22000
-                      </span>
-                      <b>
-                        Verified
-                      </b>
-                    </div>
-                  </div>
                   <div className="sides-txt">
                     <span className="sa-badge ic-row" style={{ width: "fit-content", background: "rgba(255,255,255,.14)", color: "#fff", borderColor: "rgba(255,255,255,.24)" }}>
                       <Icon name="store" size={20} />
@@ -329,8 +242,14 @@ export default function Home() {
                           Quote with your certificates pre-attached
                         </span>
                       </li>
+                      <li className="ic-row" style={{ alignItems: "flex-start", gap: "10px", font: "400 15px/23px var(--font-sans)", color: "#fff" }}>
+                        <Icon name="ok" size={20} />
+                        <span>
+                          Show buyers your documents before they ask for them
+                        </span>
+                      </li>
                     </ul>
-                    <a className="sa-btn sa-btn--inverse" style={{ width: "fit-content", marginTop: "12px" }} href="/products">
+                    <a className="sa-btn" style={{ width: "fit-content", marginTop: "12px" }} href="/products/new">
                       List your products
                       <Icon name="arrow-right" size={20} />
                     </a>
@@ -363,134 +282,7 @@ export default function Home() {
                 Companies with the strongest document readiness and reply times.
               </p>
             </div>
-            <div className="gap5" style={{ "--n": "3" } as CSSProperties}>
-              <div className="sx-card flat exp-c">
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                  <span className="sa-avatar sa-avatar--sq" style={{ width: "52px", height: "52px", fontSize: "16px" }}>
-                    AN
-                  </span>
-                  <span className="sa-badge sa-badge--success ic-row">
-                    <Icon name="shield" size={20} />
-                    Verified · 4 levels
-                  </span>
-                </div>
-                <div>
-                  <h3 className="bc-title" style={{ margin: "14px 0 2px" }}>
-                    Al Noor Foods
-                  </h3>
-                  <span className="sa-muted" style={{ font: "400 14px/20px var(--font-sans)" }}>
-                    Lahore, Pakistan
-                  </span>
-                </div>
-                <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-                  <span className="sa-badge sa-badge--outline">
-                    Rice
-                  </span>
-                  <span className="sa-badge sa-badge--outline">
-                    Spices
-                  </span>
-                  <span className="sa-badge sa-badge--outline">
-                    Halal
-                  </span>
-                </div>
-                <div style={{ marginTop: "auto", display: "grid", gap: "8px" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", font: "500 13px/18px var(--font-sans)" }}>
-                    <span className="sa-muted">
-                      Document readiness
-                    </span>
-                    <span className="sa-mono" style={{ fontWeight: "600" }}>
-                      8 / 8
-                    </span>
-                  </div>
-                  <div className="sa-progress">
-                    <div className="sa-progress__bar" style={{ width: "100%" }} />
-                  </div>
-                </div>
-              </div>
-              <div className="sx-card flat exp-c">
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                  <span className="sa-avatar sa-avatar--sq" style={{ width: "52px", height: "52px", fontSize: "16px" }}>
-                    KM
-                  </span>
-                  <span className="sa-badge sa-badge--success ic-row">
-                    <Icon name="shield" size={20} />
-                    Verified · 3 levels
-                  </span>
-                </div>
-                <div>
-                  <h3 className="bc-title" style={{ margin: "14px 0 2px" }}>
-                    Khyber Minerals
-                  </h3>
-                  <span className="sa-muted" style={{ font: "400 14px/20px var(--font-sans)" }}>
-                    Peshawar, Pakistan
-                  </span>
-                </div>
-                <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-                  <span className="sa-badge sa-badge--outline">
-                    Salt
-                  </span>
-                  <span className="sa-badge sa-badge--outline">
-                    Minerals
-                  </span>
-                </div>
-                <div style={{ marginTop: "auto", display: "grid", gap: "8px" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", font: "500 13px/18px var(--font-sans)" }}>
-                    <span className="sa-muted">
-                      Document readiness
-                    </span>
-                    <span className="sa-mono" style={{ fontWeight: "600" }}>
-                      6 / 8
-                    </span>
-                  </div>
-                  <div className="sa-progress">
-                    <div className="sa-progress__bar" style={{ width: "75%" }} />
-                  </div>
-                </div>
-              </div>
-              <div className="sx-card flat exp-c">
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                  <span className="sa-avatar sa-avatar--sq" style={{ width: "52px", height: "52px", fontSize: "16px" }}>
-                    FT
-                  </span>
-                  <span className="sa-badge sa-badge--success ic-row">
-                    <Icon name="shield" size={20} />
-                    Verified · 3 levels
-                  </span>
-                </div>
-                <div>
-                  <h3 className="bc-title" style={{ margin: "14px 0 2px" }}>
-                    Faisal Textiles
-                  </h3>
-                  <span className="sa-muted" style={{ font: "400 14px/20px var(--font-sans)" }}>
-                    Faisalabad, Pakistan
-                  </span>
-                </div>
-                <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-                  <span className="sa-badge sa-badge--outline">
-                    Cotton
-                  </span>
-                  <span className="sa-badge sa-badge--outline">
-                    Denim
-                  </span>
-                  <span className="sa-badge sa-badge--outline">
-                    Yarn
-                  </span>
-                </div>
-                <div style={{ marginTop: "auto", display: "grid", gap: "8px" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", font: "500 13px/18px var(--font-sans)" }}>
-                    <span className="sa-muted">
-                      Document readiness
-                    </span>
-                    <span className="sa-mono" style={{ fontWeight: "600" }}>
-                      7 / 9
-                    </span>
-                  </div>
-                  <div className="sa-progress">
-                    <div className="sa-progress__bar" style={{ width: "77%" }} />
-                  </div>
-                </div>
-              </div>
-            </div>
+            <HomeTopExporters />
           </div>
         </section>
         <section style={{ padding: "56px 0", background: "#fff", borderTop: "1px solid var(--grey-100)" }}>

@@ -153,6 +153,8 @@ export const typeDefs = /* GraphQL */ `
   }
 
   type ProductDocument {
+    "Set when a file is stored (downloadable by signed-in users)"
+    id: String
     name: String!
     kind: String!
     sizeLabel: String!
@@ -250,6 +252,9 @@ export const typeDefs = /* GraphQL */ `
     documentsCount: Int!
     sampleAvailable: Boolean!
     description: String!
+    "Sanitised rich-text HTML"
+    descriptionHtml: String!
+    originCountry: String!
     hsCode: String!
     leadTimeMinDays: Int!
     leadTimeMaxDays: Int!
@@ -295,6 +300,8 @@ export const typeDefs = /* GraphQL */ `
     categories: [String!]
     "Sub-category slugs"
     subcategories: [String!]
+    "Exact product slugs (a wishlist)"
+    slugs: [String!]
     "Incoterm code, e.g. FOB"
     incoterm: String
     verifiedOnly: Boolean
@@ -533,6 +540,8 @@ export const OPERATIONS = {
         documentsCount
         sampleAvailable
         description
+        descriptionHtml
+        originCountry
         hsCode
         leadTimeMinDays
         leadTimeMaxDays
@@ -549,6 +558,7 @@ export const OPERATIONS = {
           unitPrice
         }
         documents {
+          id
           name
           kind
           sizeLabel
@@ -625,6 +635,7 @@ export const OPERATIONS = {
           ...ProductCardFields
         }
         documents {
+          id
           name
           kind
           sizeLabel

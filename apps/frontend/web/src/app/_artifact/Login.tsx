@@ -3,9 +3,11 @@
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { useAuth } from '@/hooks/useAuth';
+import { DEFAULT_LANDING, safeNext } from '@/components/auth/RequireAuth';
 import { Icon } from '@/icons';
 import { InputWithIcon } from '@/components/auth/InputWithIcon';
 import { BrandLogo } from '@/components/ui/BrandLogo';
+import { Alert } from '@/components/ui/Alert';
 import './site.css';
 import './login.css';
 
@@ -21,9 +23,7 @@ export default function Login() {
     const data = new FormData(event.currentTarget);
     try {
       await login(String(data.get('email')), String(data.get('password')));
-      const hasCompany = Boolean(localStorage.getItem('saudaro_company_id'));
-      const accountType = localStorage.getItem('saudaro_account_type');
-      router.replace(!hasCompany ? '/onboarding' : accountType === 'importer' ? '/catalog' : '/rfqs');
+      router.replace(safeNext(new URLSearchParams(window.location.search).get('next')) ?? DEFAULT_LANDING);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Sign-in failed. Please try again.');
     }
@@ -44,7 +44,7 @@ export default function Login() {
               Log in to manage your RFQs and quotations.
             </p>
             <form style={{ display: "grid", gap: "18px" }} onSubmit={onSubmit} noValidate>
-              {error && <p role="alert" className="sa-error">{error}</p>}
+              {error && <Alert tone="danger" title="Sign-in failed">{error}</Alert>}
               <div className="sa-field">
                 <label className="sa-label" htmlFor="e">
                   Work email
@@ -118,27 +118,9 @@ export default function Login() {
             <h2 style={{ color: "#fff", margin: "20px 0 16px", fontSize: "30px" }}>
               Every deal backed by real documents.
             </h2>
-            <p style={{ color: "rgba(255,255,255,.75)", font: "400 16px/26px var(--font-sans)", margin: "0 0 32px" }}>
-              3,400+ verified exporters and importers already trade on SAUDARO with certificates attached to every quotation.
+            <p style={{ color: "rgba(255,255,255,.75)", font: "400 16px/26px var(--font-sans)", margin: "0" }}>
+              Certificates are attached to every quotation, so buyers see the proof before they negotiate.
             </p>
-            <div className="sa-card" style={{ background: "rgba(255,255,255,.08)", borderColor: "rgba(255,255,255,.18)", backdropFilter: "blur(2px)" }}>
-              <div style={{ display: "flex", gap: "10px", alignItems: "center", marginBottom: "10px" }}>
-                <span className="sa-avatar sa-avatar--sq">
-                  AN
-                </span>
-                <div>
-                  <strong style={{ color: "#fff", font: "600 14px/20px var(--font-sans)" }}>
-                    Al Noor Foods
-                  </strong>
-                  <div style={{ color: "rgba(255,255,255,.7)", font: "400 12px/18px var(--font-sans)" }}>
-                    Lahore, Pakistan
-                  </div>
-                </div>
-              </div>
-              <p style={{ color: "#fff", margin: "0", font: "400 14px/22px var(--font-sans)" }}>
-                &ldquo;Buyers trust us faster because every certificate is already attached when we quote.&rdquo;
-              </p>
-            </div>
           </div>
           <div style={{ position: "absolute", width: "420px", height: "420px", borderRadius: "50%", background: "rgba(255,255,255,.05)", right: "-140px", bottom: "-160px" }} />
           <div style={{ position: "absolute", width: "260px", height: "260px", borderRadius: "50%", background: "rgba(255,255,255,.06)", left: "-100px", top: "-80px" }} />

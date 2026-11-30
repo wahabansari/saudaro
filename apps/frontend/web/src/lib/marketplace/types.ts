@@ -48,38 +48,6 @@ export type Quotation = {
   thread: ThreadEntry[];
 };
 
-export type Product = {
-  id: string;
-  title: string;
-  seller: string;
-  price: number;
-  currency: Currency;
-  unit: Unit;
-  moq: number;
-  incoterm: Incoterm;
-  documents: number;
-  saved: boolean;
-};
-
-export type Exporter = {
-  slug: string;
-  name: string;
-  initials: string;
-  location: string;
-  verification: string;
-  tags: string[];
-  stats: [value: string, label: string][];
-  readiness: number;
-};
-
-export type Document = {
-  id: string;
-  name: string;
-  status: DocumentStatus;
-  uploadedAt: string;
-  size: string;
-};
-
 export type Deal = {
   id: string;
   ref: string;
@@ -95,14 +63,15 @@ export type Profile = {
   name: string;
   jobTitle: string;
   companyName: string;
+  email: string;
 };
 
 export type MarketplaceState = {
   rfqs: Rfq[];
   quotations: Quotation[];
-  products: Product[];
-  documents: Document[];
   deals: Deal[];
+  /** Slugs of the catalog products this user saved. */
+  wishlist: string[];
   profile: Profile;
   prefs: Record<string, boolean>;
   verificationSubmitted: boolean;
@@ -112,4 +81,3 @@ export type NewRfqInput = Pick<Rfq, 'product' | 'hsCode' | 'quantity' | 'unit' |
 
 export type NewQuotationInput = Pick<Quotation, 'price' | 'currency' | 'unit' | 'incoterm' | 'leadDays'>;
 
-export type NewProductInput = Pick<Product, 'title' | 'seller' | 'price' | 'currency' | 'unit' | 'moq' | 'incoterm'>;

@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Icon } from '@/icons';
+import { Combobox } from '@/components/ui/Combobox';
 import { VerificationBadge, exporterHref } from '@/components/catalog/ProductCardView';
 import { fetchExporters } from '@/lib/catalog/api';
 import type { ExporterCard, ExporterPage, ExporterSort } from '@/lib/catalog/types';
@@ -160,12 +161,15 @@ function Directory() {
             </button>
           ))}
         </div>
-        <div style={{ display: 'flex', gap: '8px' }}>
-          <select className="sa-select" aria-label="Sort exporters" value={sort} onChange={(event) => setSort(event.target.value as ExporterSort)}>
-            {SORTS.map((option) => (
-              <option key={option.value} value={option.value}>{option.label}</option>
-            ))}
-          </select>
+        <div style={{ minWidth: '240px' }}>
+          <Combobox
+            key={sort}
+            label="Sort exporters"
+            className="w-[260px] [&>label]:sr-only"
+            options={SORTS}
+            defaultValue={sort}
+            onChange={(value) => setSort(value as ExporterSort)}
+          />
         </div>
       </div>
       {page.error && !first ? (

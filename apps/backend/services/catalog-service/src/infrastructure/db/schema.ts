@@ -3,6 +3,7 @@ import {
   boolean,
   char,
   check,
+  customType,
   index,
   integer,
   jsonb,
@@ -23,6 +24,8 @@ import {
  * row-level security; the runtime role only ever SELECTs, and the seed and migrations run as the migrator.
  */
 export const catalogDb = pgSchema('catalog');
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => 'bytea' });
 
 // ---- Navigation (the header menus) ----
 
@@ -125,6 +128,8 @@ export const exporters = catalogDb.table(
     about: text().notNull().default(''),
     /** Province or territory the exporter is registered in; the directory filters by it. */
     region: text().notNull().default(''),
+    /** The signed-in user who owns this seller profile (the store); null for imported content. */
+    ownerUserId: uuid().unique(),
     /** Product focus tags shown on the directory card, e.g. Rice & Grains, Spices. */
     focus: text().array().notNull().default(sql`ARRAY[]::text[]`),
     /** Certification labels shown on the exporter and its product pages, e.g. ISO 22000, Halal. */
@@ -170,12 +175,23 @@ export const products = catalogDb.table(
     specifications: jsonb().notNull().default(sql`'[]'::jsonb`),
     paymentTerms: text().notNull().default(''),
     sampleAvailable: boolean().notNull().default(false),
+    /** The user who created the listing; only they can change it. */
+    ownerUserId: uuid(),
+    /** Key of the product type (see api-contracts product-types) that decides which attributes the listing has. */
+    productType: text().notNull().default('general'),
+    /** Values of the type-specific fields, by field key. */
+    attributes: jsonb().notNull().default(sql`'{}'::jsonb`),
+    /** Rich-text description, sanitised HTML. */
+    descriptionHtml: text().notNull().default(''),
+    originCountry: text().notNull().default(''),
+    certifications: text().array().notNull().default(sql`ARRAY[]::text[]`),
     status: text().notNull().default('active'),
     position: integer().notNull().default(0),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     check('products_status_check', sql`${t.status} in ('active','draft')`),
+    index('ix_products_owner').on(t.ownerUserId),
     check('products_kind_check', sql`${t.kind} is null or ${t.kind} in ('rice','spice','salt')`),
     check('products_lead_time_check', sql`${t.leadTimeMinDays} <= ${t.leadTimeMaxDays}`),
     index('ix_products_category').on(t.categoryId),
@@ -215,6 +231,12 @@ export const documents = catalogDb.table(
     sizeLabel: text().notNull(),
     status: text().notNull(),
     note: text(),
+    /** Uploaded documents point at their stored file; seeded demo rows have none. */
+    fileId: uuid(),
+    sha256: text(),
+    contentType: text(),
+    sizeBytes: integer(),
+    uploadedBy: uuid(),
     position: smallint().notNull().default(0),
   },
   (t) => [
@@ -242,3 +264,9 @@ export const reviews = catalogDb.table(
     index('ix_reviews_exporter').on(t.exporterId),
   ],
 );
+
+/** The bytes of an uploaded document, kept apart from the metadata so listings never load them. */
+export const documentFiles = catalogDb.table('document_files', {
+  id: uuid().primaryKey().defaultRandom(),
+  content: bytea().notNull(),
+});

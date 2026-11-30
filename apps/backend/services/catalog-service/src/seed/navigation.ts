@@ -745,3 +745,23 @@ export const CATEGORIES: SeedCategory[] = [
     ]
   }
 ];
+
+export interface SeedIncoterm {
+  code: string;
+  name: string;
+}
+
+export const INCOTERMS: SeedIncoterm[] = [
+  { code: 'EXW', name: 'EXW · Ex Works' },
+  { code: 'FCA', name: 'FCA · Free Carrier' },
+  { code: 'FAS', name: 'FAS · Free Alongside Ship' },
+  { code: 'FOB', name: 'FOB · Free on Board' },
+  { code: 'CFR', name: 'CFR · Cost and Freight' },
+  { code: 'CIF', name: 'CIF · Cost, Insurance & Freight' },
+  { code: 'CPT', name: 'CPT · Carriage Paid To' },
+  { code: 'CIP', name: 'CIP · Carriage & Insurance Paid To' },
+  { code: 'DAP', name: 'DAP · Delivered at Place' },
+  { code: 'DPU', name: 'DPU · Delivered at Place Unloaded' },
+  { code: 'DDP', name: 'DDP · Delivered Duty Paid' },
+];
+

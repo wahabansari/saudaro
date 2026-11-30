@@ -54,18 +54,10 @@ export function Input({ label, hint, error, icon, size = 'md', className, id, re
       ) : (
         control
       )}
-      {error ? (
-        <span id={noteId} className="sa-error">
-          <Icon name="alert" size={14} />
-          {error}
-        </span>
-      ) : (
-        hint && (
-          <span id={noteId} className="sa-hint">
-            {hint}
-          </span>
-        )
-      )}
+      <span id={noteId} className={error ? 'sa-error' : 'sa-hint'} aria-live="polite">
+        {error && <Icon name="alert" size={14} />}
+        {error ?? hint ?? '\u00a0'}
+      </span>
     </div>
   );
 }

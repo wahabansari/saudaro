@@ -47,3 +47,4 @@ export const companySchema = z.object({
 export type Company = z.infer<typeof companySchema>;
 
 export * from './catalog.ts';
+export * from './product-types.ts';

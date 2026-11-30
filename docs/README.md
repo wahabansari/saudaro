@@ -1,7 +1,8 @@
 # Documentation
 
-Start with `UI_DESIGN_BRIEF.md` if you are designing or building the interface. Start with `LOCAL_DEVELOPMENT.md` if you
-are running the backend.
+Start with `DEPLOYMENT.md` to run, understand or deploy the whole project (structure, keys, local-to-live URLs, upload
+security). Start with `UI_DESIGN_BRIEF.md` if you are designing or building the interface. Start with `LOCAL_DEVELOPMENT.md`
+if you are running the backend.
 
 ## Product and data (for design)
 

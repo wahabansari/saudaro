@@ -15,6 +15,7 @@ import { buildContext, type GatewayContext } from './context/context.ts';
 import { resolvers, typeDefs } from './graphql/schema.ts';
 import { corsMiddleware, rateLimiter } from './middleware/protection.ts';
 import { complexityPlugin, depthPlugin, operationMetricsPlugin, responseSizePlugin } from './plugins/operations.ts';
+import { listingsRouter } from './http/listings.ts';
 import { persistedQueries } from './security/persisted-queries.ts';
 
 export interface GatewayDeps {
@@ -83,6 +84,13 @@ export async function buildGateway(deps: GatewayDeps): Promise<Gateway> {
         rateLimiter({ windowMs: config.RATE_LIMIT_WINDOW_MS, max: config.RATE_LIMIT_MAX }),
         persistedQueries({ allowlist, enforce: config.GRAPHQL_PERSISTED_ONLY }),
         expressMiddleware(apollo, { context: async ({ req }) => buildContext(req, { tokens, logger, services }) }),
+      );
+      // Seller REST API (listings, documents): same CORS and rate limit as GraphQL.
+      a.use(
+        '/rest',
+        corsMiddleware(config.CORS_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean)),
+        rateLimiter({ windowMs: config.RATE_LIMIT_WINDOW_MS, max: config.RATE_LIMIT_MAX }),
+        listingsRouter({ config, tokens, serviceTokens: deps.serviceTokens }),
       );
     },
   });

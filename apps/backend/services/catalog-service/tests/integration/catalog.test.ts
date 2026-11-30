@@ -18,7 +18,8 @@ import { createLogger } from '@saudaro/logger';
 import { createTestDatabase, type TestDatabase } from '@saudaro/testing-utils';
 import { buildApp } from '../../src/app.ts';
 import { loadConfig } from '../../src/config/env.ts';
-import { EXPORTERS, PRODUCTS } from '../../src/seed/data.ts';
+import { EXPORTERS, PRODUCTS } from '../fixtures/demo-data.ts';
+import { seedDemoContent } from '../fixtures/demo-seed.ts';
 import { CATEGORIES, NAV_MENUS } from '../../src/seed/navigation.ts';
 import { seedCatalog } from '../../src/seed/seed.ts';
 
@@ -68,6 +69,7 @@ beforeAll(async () => {
   await migrator.connect();
   try {
     expect(await seedCatalog(migrator)).toBe(true);
+    await seedDemoContent(migrator);
     // The seed never overwrites an existing catalog.
     expect(await seedCatalog(migrator)).toBe(false);
   } finally {
@@ -104,7 +106,7 @@ describe('access control', () => {
   });
 
   it('is read-only for the runtime role', async () => {
-    await expect(appPool.query("update catalog.products set title = 'x'")).rejects.toThrow(/permission denied/);
+    await expect(appPool.query("update catalog.categories set name = 'x'")).rejects.toThrow(/permission denied/);
     await expect(appPool.query('delete from catalog.categories')).rejects.toThrow(/permission denied/);
     await expect(appPool.query('create table catalog.hack (id int)')).rejects.toThrow();
   });

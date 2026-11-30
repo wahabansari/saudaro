@@ -64,16 +64,19 @@ export default function AccountPage() {
   };
 
   return (
-    <div className="flex flex-col gap-8">
-      <PageHeader title="Account" description="Your personal details and the companies you can act for." />
-      <Card className="flex max-w-3xl flex-col gap-4">
-        <h2 className="text-h4">Profile</h2>
+    <div className="flex max-w-5xl flex-col gap-8">
+      <PageHeader title="Company profile" description="Keep your personal details and company identity up to date." />
+      <Card className="flex flex-col gap-5">
+        <div>
+          <h2 className="text-h4">Your profile</h2>
+          <p className="text-sm text-grey-600">This information appears across your authenticated workspace.</p>
+        </div>
         <form onSubmit={form.handleSubmit(onSave)} noValidate className="flex flex-col gap-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Input label="Full name" error={errors.name?.message} {...form.register('name')} />
+            <Input label="Full name" required error={errors.name?.message} {...form.register('name')} />
             <Input label="Job title" error={errors.jobTitle?.message} {...form.register('jobTitle')} />
           </div>
-          <Input label="Company name" error={errors.companyName?.message} {...form.register('companyName')} />
+          <Input label="Company name" required error={errors.companyName?.message} {...form.register('companyName')} />
           {saved && (
             <Alert tone="success" title="Profile saved">
               Your details are updated.
@@ -86,7 +89,7 @@ export default function AccountPage() {
           </div>
         </form>
       </Card>
-      <section aria-labelledby="companies-heading" className="flex max-w-3xl flex-col gap-4">
+      <section aria-labelledby="companies-heading" className="flex flex-col gap-4">
         <h2 id="companies-heading" className="text-h4">
           Your companies
         </h2>
@@ -105,7 +108,7 @@ export default function AccountPage() {
           {companies.map((company) => {
             const active = company.id === user?.companyId;
             return (
-              <li key={company.id}>
+          <li key={company.id}>
                 <Card className="flex flex-wrap items-center justify-between gap-4">
                   <div className="min-w-0">
                     <p className="font-medium">{company.legalName}</p>

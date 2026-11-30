@@ -80,6 +80,8 @@ const amount = z.coerce.number().min(0).max(1e9);
 export const productFilterQuery = z.object({
   search: z.string().trim().max(100).optional(),
   category: csv.optional(),
+  /** Exact product slugs, e.g. a wishlist. */
+  slugs: csv.optional(),
   subcategory: csv.optional(),
   incoterm: z.string().regex(/^[A-Z]{3}$/).optional(),
   verifiedOnly: flag,
@@ -133,6 +135,8 @@ export const priceTierSchema = z.object({
   unitPrice: z.number(),
 });
 export const documentSchema = z.object({
+  /** Present on uploaded files (the id to download); null for documents without a stored file. */
+  id: z.string().nullable().default(null),
   name: z.string(),
   kind: z.string(),
   sizeLabel: z.string(),
@@ -191,8 +195,19 @@ export const exporterPageSchema = z.object({
 });
 export type ExporterPage = z.infer<typeof exporterPageSchema>;
 
+const attributeValue = z.union([z.string(), z.number(), z.boolean()]);
+
 export const productDetailSchema = productCardSchema.extend({
   description: z.string(),
+  /** Sanitised rich text. */
+  descriptionHtml: z.string().default(''),
+  status: z.enum(['draft', 'active']).default('active'),
+  /** True when the signed-in caller owns the listing (only they can see a draft). */
+  isOwner: z.boolean().default(false),
+  productType: z.string().default('general'),
+  subcategorySlug: z.string().nullable().default(null),
+  originCountry: z.string().default(''),
+  attributes: z.record(z.string(), attributeValue).default({}),
   hsCode: z.string(),
   incotermPlace: z.string(),
   leadTimeMinDays: z.number().int(),
@@ -210,6 +225,22 @@ export const productDetailSchema = productCardSchema.extend({
   related: z.array(productCardSchema),
 });
 export type ProductDetail = z.infer<typeof productDetailSchema>;
+
+/** A listing in the seller's own list: a card plus its publication status. */
+export const myProductCardSchema = productCardSchema.extend({
+  status: z.enum(['draft', 'active']),
+  createdAt: z.string(),
+});
+export type MyProductCard = z.infer<typeof myProductCardSchema>;
+
+export const myProductPageSchema = z.object({ items: z.array(myProductCardSchema) });
+
+/** The signed-in user's seller profile (store). */
+export const sellerSchema = exporterCardSchema.extend({
+  about: z.string(),
+  countryCode: z.string(),
+});
+export type Seller = z.infer<typeof sellerSchema>;
 
 export const exporterProfileSchema = exporterSummarySchema.extend({
   about: z.string(),

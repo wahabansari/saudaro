@@ -2,8 +2,10 @@
 
 import { useState, type FormEvent } from 'react';
 import { useAuth } from '@/hooks/useAuth';
+import { useMyDocuments } from '@/lib/listings/useMyDocuments';
 import { setPreference, updateProfile, useMarketplace } from '@/lib/marketplace/store';
 import { Icon } from '@/icons';
+import { Combobox } from '@/components/ui/Combobox';
 
 const TABS = ['Profile', 'Verification', 'Team', 'Notifications', 'Security'] as const;
 type Tab = (typeof TABS)[number];
@@ -19,11 +21,7 @@ const NOTIFICATIONS = [
   { key: 'marketing', label: 'Product news', hint: 'Occasional updates about new features' },
 ];
 
-const INITIAL_TEAM = [
-  { id: 'm1', name: 'Ahmed Raza', email: 'ahmed@alnoorfoods.example', role: 'Owner' },
-  { id: 'm2', name: 'Sana Khan', email: 'sana@alnoorfoods.example', role: 'Manager' },
-  { id: 'm3', name: 'Bilal Iqbal', email: 'bilal@alnoorfoods.example', role: 'Member' },
-];
+const INITIAL_TEAM: { id: string; name: string; email: string; role: string }[] = [];
 
 export function AccountBody() {
   const [tab, setTab] = useState<Tab>('Profile');
@@ -140,12 +138,12 @@ function ProfilePanel() {
         <textarea id="ab" name="about" className="sa-textarea" rows={3} value={about} onChange={(event) => { setAbout(event.target.value); setSaved(false); }} />
       </div>
       <div className="sa-field">
-        <label className="sa-label" htmlFor="ct">Primary category</label>
-        <select id="ct" className="sa-select" value={category} onChange={(event) => { setCategory(event.target.value); setSaved(false); }}>
-          {CATEGORY_OPTIONS.map((option) => (
-            <option key={option} value={option}>{option}</option>
-          ))}
-        </select>
+        <Combobox
+          label="Primary category"
+          options={CATEGORY_OPTIONS.map((option) => ({ value: option, label: option }))}
+          defaultValue={category}
+          onChange={(value) => { setCategory(value); setSaved(false); }}
+        />
       </div>
       {error && <p role="alert" style={{ color: 'var(--danger-text)', margin: 0 }}>{error}</p>}
       {saved && <p role="status" style={{ color: 'var(--success-text)', margin: 0 }}>Profile saved.</p>}
@@ -158,13 +156,14 @@ function ProfilePanel() {
 }
 
 function VerificationPanel() {
-  const documents = useMarketplace((state) => state.documents);
+  const { documents } = useMyDocuments();
   const submitted = useMarketplace((state) => state.verificationSubmitted);
-  const verified = (prefix: string) => documents.some((doc) => doc.status === 'verified' && doc.name.startsWith(prefix));
+  const uploaded = documents.length > 0;
+  const verified = documents.some((doc) => doc.status === 'valid');
   const steps = [
     { title: 'Company profile', detail: 'Legal name, country and contact details', done: true },
-    { title: 'Trade licence', detail: 'Valid licence from your commercial registry', done: verified('Trade licence') },
-    { title: 'Tax registration', detail: 'Tax number or registration certificate', done: verified('Tax registration') },
+    { title: 'Documents uploaded', detail: 'Certificates and reports attached to your listings', done: uploaded },
+    { title: 'Documents verified', detail: 'Reviewed and approved by our team', done: verified },
     { title: 'SAUDARO review', detail: submitted ? 'Submitted for review' : 'Submit once documents are verified', done: submitted },
   ];
   return (
@@ -217,17 +216,13 @@ function TeamPanel() {
               <div className="sa-muted" style={{ font: '400 13px/18px var(--font-sans)' }}>{member.email}</div>
             </div>
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-              <select
-                className="sa-select"
-                aria-label={`Role for ${member.name}`}
-                value={member.role}
-                style={{ width: '140px' }}
-                onChange={(event) => setTeam((current) => current.map((item) => (item.id === member.id ? { ...item, role: event.target.value } : item)))}
-              >
-                {ROLE_OPTIONS.map((role) => (
-                  <option key={role} value={role}>{role}</option>
-                ))}
-              </select>
+              <Combobox
+                label={`Role for ${member.name}`}
+                className="w-[160px] [&>label]:sr-only"
+                options={ROLE_OPTIONS.map((role) => ({ value: role, label: role }))}
+                defaultValue={member.role}
+                onChange={(value) => setTeam((current) => current.map((item) => (item.id === member.id ? { ...item, role: value } : item)))}
+              />
               <button
                 type="button"
                 className="sa-btn sa-btn--text sa-btn--sm"

@@ -6,13 +6,14 @@ import clsx from 'clsx';
 import { Icon } from '@/icons';
 
 type Props = Omit<ComponentProps<typeof RadixSelect.Root>, 'children'> & {
-  options: string[];
+  options: (string | { value: string; label: string })[];
   label?: string;
   placeholder?: string;
   hint?: string;
   error?: string;
   id?: string;
   className?: string;
+  required?: boolean;
 };
 
 export type SelectProps = Props;
@@ -25,6 +26,7 @@ export function Select({
   error,
   id,
   className,
+  required,
   ...props
 }: Props) {
   const uid = useId();
@@ -35,6 +37,7 @@ export function Select({
       {label && (
         <label className="sa-label" htmlFor={triggerId}>
           {label}
+          {required && <span className="sa-req" aria-hidden="true"> *</span>}
         </label>
       )}
       <RadixSelect.Root {...props}>
@@ -56,34 +59,30 @@ export function Select({
             className="sa-menu z-dropdown !min-w-[var(--radix-select-trigger-width)]"
           >
             <RadixSelect.Viewport>
-              {options.map((option) => (
+              {options.map((option) => {
+                const value = typeof option === 'string' ? option : option.value;
+                const label = typeof option === 'string' ? option : option.label;
+                return (
                 <RadixSelect.Item
-                  key={option}
-                  value={option}
+                  key={value}
+                  value={value}
                   className="sa-menu__item outline-none data-[highlighted]:bg-grey-100"
                 >
-                  <RadixSelect.ItemText>{option}</RadixSelect.ItemText>
+                  <RadixSelect.ItemText>{label}</RadixSelect.ItemText>
                   <RadixSelect.ItemIndicator className="sa-menu__end">
                     <Icon name="check" size={16} />
                   </RadixSelect.ItemIndicator>
                 </RadixSelect.Item>
-              ))}
+                );
+              })}
             </RadixSelect.Viewport>
           </RadixSelect.Content>
         </RadixSelect.Portal>
       </RadixSelect.Root>
-      {error ? (
-        <span id={noteId} className="sa-error">
-          <Icon name="alert" size={14} />
-          {error}
-        </span>
-      ) : (
-        hint && (
-          <span id={noteId} className="sa-hint">
-            {hint}
-          </span>
-        )
-      )}
+      <span id={noteId} className={error ? 'sa-error' : 'sa-hint'} aria-live="polite">
+        {error && <Icon name="alert" size={14} />}
+        {error ?? hint ?? '\u00a0'}
+      </span>
     </div>
   );
 }

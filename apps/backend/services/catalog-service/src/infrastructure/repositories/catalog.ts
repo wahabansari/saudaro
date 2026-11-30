@@ -183,6 +183,7 @@ function buildWhere(filter: ProductFilterQuery): { sql: string; params: unknown[
   if (filter.search) {
     add((p) => `(p.title ilike ${p} or e.name ilike ${p} or p.hs_code ilike ${p})`, likePattern(filter.search));
   }
+  if (filter.slugs?.length) add((p) => `p.slug = any(${p}::text[])`, filter.slugs);
   if (filter.category?.length) add((p) => `c.slug = any(${p}::text[])`, filter.category);
   if (filter.subcategory?.length) add((p) => `sc.slug = any(${p}::text[])`, filter.subcategory);
   if (filter.incoterm) add((p) => `p.incoterm = ${p}`, filter.incoterm);
@@ -256,6 +257,7 @@ function toSummary(row: Row): ExporterSummary {
 }
 
 const toDocument = (row: Row) => ({
+  id: row.file_id ? String(row.id) : null,
   name: String(row.name),
   kind: String(row.kind),
   sizeLabel: String(row.size_label),
@@ -341,7 +343,7 @@ export async function getExporter(pool: pg.Pool, slug: string): Promise<Exporter
       [row.id],
     ),
     pool.query<Row>(
-      'select name, kind, size_label, status, note from catalog.documents where exporter_id = $1 and product_id is null order by position, name',
+      'select id, file_id, name, kind, size_label, status, note from catalog.documents where exporter_id = $1 and product_id is null order by position, name',
       [row.id],
     ),
     pool.query<Row>(
@@ -362,14 +364,17 @@ export async function getExporter(pool: pg.Pool, slug: string): Promise<Exporter
   };
 }
 
-export async function getProduct(pool: pg.Pool, slug: string): Promise<ProductDetail> {
+/** A product page. Drafts are visible only to their owner (`viewerUserId`). */
+export async function getProduct(pool: pg.Pool, slug: string, viewerUserId?: string): Promise<ProductDetail> {
   const found = await pool.query<Row>(
     `select ${CARD_SELECT}, p.id, p.exporter_id, p.category_id, p.description, p.hs_code, p.incoterm_place,
-            p.lead_time_min_days, p.lead_time_max_days, p.packing, p.payment_terms, p.specifications, sc.name as subcategory_name, ex.certifications
+            p.lead_time_min_days, p.lead_time_max_days, p.packing, p.payment_terms, p.specifications, sc.name as subcategory_name, sc.slug as subcategory_slug,
+            ex.certifications as exporter_certifications, p.certifications as product_certifications, p.status,
+            p.description_html, p.product_type, p.attributes, p.origin_country, p.owner_user_id
        ${CARD_FROM}
        join catalog.exporters ex on ex.id = p.exporter_id
-      where p.slug = $1 and p.status = 'active'`,
-    [slug],
+      where p.slug = $1 and (p.status = 'active' or ($2::uuid is not null and p.owner_user_id = $2::uuid))`,
+    [slug, viewerUserId ?? null],
   );
   const row = found.rows[0];
   if (!row) throw new NotFoundError('Product was not found.', { code: 'PRODUCT_NOT_FOUND' });
@@ -379,7 +384,7 @@ export async function getProduct(pool: pg.Pool, slug: string): Promise<ProductDe
       [row.id],
     ),
     pool.query<Row>(
-      'select name, kind, size_label, status, note from catalog.documents where product_id = $1 order by position, name',
+      'select id, file_id, name, kind, size_label, status, note from catalog.documents where product_id = $1 order by position, name',
       [row.id],
     ),
     pool.query<Row>(`select ${SUMMARY_SELECT} from catalog.exporters e where e.id = $1`, [row.exporter_id]),
@@ -409,7 +414,14 @@ export async function getProduct(pool: pg.Pool, slug: string): Promise<ProductDe
     packing: String(row.packing),
     paymentTerms: String(row.payment_terms),
     specifications: row.specifications as ProductDetail['specifications'],
-    certifications: row.certifications as string[],
+    certifications: ((row.product_certifications as string[]).length > 0 ? row.product_certifications : row.exporter_certifications) as string[],
+    descriptionHtml: String(row.description_html),
+    status: row.status === 'draft' ? ('draft' as const) : ('active' as const),
+    isOwner: viewerUserId !== undefined && row.owner_user_id === viewerUserId,
+    productType: String(row.product_type),
+    subcategorySlug: row.subcategory_slug === null ? null : String(row.subcategory_slug),
+    originCountry: String(row.origin_country),
+    attributes: row.attributes as ProductDetail['attributes'],
     subcategoryName: row.subcategory_name === null ? null : String(row.subcategory_name),
     priceTiers: tiers.rows.map((t) => ({
       minQty: num(t.min_qty),

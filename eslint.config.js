@@ -9,6 +9,7 @@ export default tseslint.config(
       '**/migrations/**',
       'apps/frontend/web/{reference,src/icons,src/styles,.next}/**',
       'apps/frontend/web/tailwind.config.ts',
+      'apps/frontend/web/next-env.d.ts',
     ] },
   js.configs.recommended,
   ...tseslint.configs.recommended,

@@ -8,9 +8,9 @@ export function corsMiddleware(origins: string[]): RequestHandler {
   const allowed = new Set(origins);
   return cors({
     origin: (origin, cb) => cb(null, !origin || allowed.has(origin)),
-    methods: ['GET', 'POST', 'OPTIONS'],
-    allowedHeaders: ['authorization', 'content-type', 'x-request-id', 'x-correlation-id'],
-    exposedHeaders: ['x-request-id', 'x-correlation-id', 'retry-after'],
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['authorization', 'content-type', 'x-request-id', 'x-correlation-id', 'x-file-name', 'x-document-kind'],
+    exposedHeaders: ['x-request-id', 'x-correlation-id', 'retry-after', 'content-disposition'],
     credentials: false,
     maxAge: 600,
   });

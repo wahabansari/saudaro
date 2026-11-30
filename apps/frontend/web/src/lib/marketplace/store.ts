@@ -1,21 +1,20 @@
 import { useSyncExternalStore } from 'react';
 import { generateId } from '@/lib/utils';
-import { SEED_STATE, SELLER_COMPANY } from './seed';
+import { EMPTY_STATE } from './seed';
 import type {
   Deal,
   MarketplaceState,
-  NewProductInput,
   NewQuotationInput,
   NewRfqInput,
-  Product,
   Quotation,
   Rfq,
 } from './types';
 
-const STORAGE_KEY = 'saudaro_marketplace_v1';
+const STORAGE_PREFIX = 'saudaro_marketplace_v2:';
 const TERMINAL_QUOTATION_STATUSES = ['accepted', 'rejected'];
 
-let state: MarketplaceState = SEED_STATE;
+let state: MarketplaceState = EMPTY_STATE;
+let storageKey: string | null = null;
 const listeners = new Set<() => void>();
 
 const now = () => new Date().toISOString();
@@ -23,7 +22,7 @@ const now = () => new Date().toISOString();
 function emit(next: MarketplaceState) {
   state = next;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    if (storageKey) localStorage.setItem(storageKey, JSON.stringify(next));
   } catch {
     // Storage is blocked or full: the in-memory state still works for this visit.
   }
@@ -37,17 +36,58 @@ function subscribe(listener: () => void) {
   };
 }
 
-/** Loads the per-viewer copy of the marketplace state. Call once after mount so SSR and first render match. */
-export function hydrateMarketplace() {
+/** Loads this account's working data (kept per user, so two accounts in one browser never share it). */
+export function hydrateMarketplace(userId: string, email: string) {
+  storageKey = `${STORAGE_PREFIX}${userId}`;
+  let loaded: MarketplaceState = EMPTY_STATE;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      state = JSON.parse(raw) as MarketplaceState;
-      listeners.forEach((listener) => listener());
-    }
+    const raw = localStorage.getItem(storageKey);
+    if (raw) loaded = { ...EMPTY_STATE, ...(JSON.parse(raw) as Partial<MarketplaceState>) };
   } catch {
-    // Corrupted or blocked storage: keep the seed state.
+    // Corrupted or blocked storage: start empty.
   }
+  const pending = loaded.profile.name === '' ? takeSignupDetails(email) : null;
+  state = {
+    ...loaded,
+    profile: {
+      ...loaded.profile,
+      email: loaded.profile.email || email,
+      name: pending?.name || loaded.profile.name,
+      companyName: pending?.companyName || loaded.profile.companyName,
+    },
+  };
+  if (pending) emit(state); // keep the details from sign-up
+  else listeners.forEach((listener) => listener());
+}
+
+const PENDING_PREFIX = 'saudaro_signup:';
+
+/** Keeps the name and company typed at sign-up until the account's first sign-in fills the profile with them. */
+export function rememberSignupDetails(email: string, name: string, companyName: string) {
+  try {
+    localStorage.setItem(`${PENDING_PREFIX}${email.trim().toLowerCase()}`, JSON.stringify({ name: name.trim(), companyName: companyName.trim() }));
+  } catch {
+    // Storage is blocked: the profile simply starts empty.
+  }
+}
+
+function takeSignupDetails(email: string): { name: string; companyName: string } | null {
+  try {
+    const key = `${PENDING_PREFIX}${email.toLowerCase()}`;
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    localStorage.removeItem(key);
+    return JSON.parse(raw) as { name: string; companyName: string };
+  } catch {
+    return null;
+  }
+}
+
+/** Forgets the signed-in account's data from memory (it stays saved under that account for next time). */
+export function resetMarketplace() {
+  storageKey = null;
+  state = EMPTY_STATE;
+  listeners.forEach((listener) => listener());
 }
 
 /** Reads a slice of the marketplace state. Selectors must return existing references, not new objects. */
@@ -55,7 +95,7 @@ export function useMarketplace<T>(select: (current: MarketplaceState) => T): T {
   return useSyncExternalStore(
     subscribe,
     () => select(state),
-    () => select(SEED_STATE),
+    () => select(EMPTY_STATE),
   );
 }
 
@@ -182,28 +222,17 @@ export function rejectQuotation(quotationId: string): void {
   );
 }
 
-export function addProduct(input: NewProductInput): Product {
-  const product: Product = { ...input, id: generateId('prod'), documents: 0, saved: false };
-  emit({ ...state, products: [product, ...state.products] });
-  return product;
-}
-
-export function toggleSaved(productId: string): void {
-  const products = state.products.map((item) => (item.id === productId ? { ...item, saved: !item.saved } : item));
-  emit({ ...state, products });
-}
-
-export function addDocument(name: string, size: string): void {
-  const document = { id: generateId('doc'), name, status: 'pending' as const, uploadedAt: now(), size };
-  emit({ ...state, documents: [document, ...state.documents] });
+export function toggleWishlist(slug: string): void {
+  const saved = state.wishlist.includes(slug);
+  emit({ ...state, wishlist: saved ? state.wishlist.filter((item) => item !== slug) : [slug, ...state.wishlist] });
 }
 
 export function submitVerification(): void {
   emit({ ...state, verificationSubmitted: true });
 }
 
-export function updateProfile(profile: MarketplaceState['profile']): void {
-  emit({ ...state, profile: { ...profile, companyName: profile.companyName || SELLER_COMPANY } });
+export function updateProfile(patch: Pick<MarketplaceState['profile'], 'name' | 'jobTitle' | 'companyName'>): void {
+  emit({ ...state, profile: { ...state.profile, ...patch } });
 }
 
 export function setPreference(key: string, value: boolean): void {

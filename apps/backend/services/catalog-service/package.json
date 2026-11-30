@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "tsx watch src/main.ts",
     "start": "tsx src/main.ts",
-    "db:generate": "drizzle-kit generate",
-    "db:studio": "drizzle-kit studio --port 4984"
+    "db:generate": "node --env-file=../../../../.env ../../../../node_modules/drizzle-kit/bin.cjs generate",
+    "db:studio": "node --env-file=../../../../.env --import tsx ../../../../scripts/db-studio.ts catalog 4985"
   },
   "dependencies": {
     "@saudaro/api-contracts": "*",
@@ -20,9 +20,11 @@
     "@saudaro/validation": "*",
     "drizzle-orm": "^0.45.4",
     "express": "^5.1.0",
-    "pg": "^8.16.0"
+    "pg": "^8.16.0",
+    "sanitize-html": "^2.18.2"
   },
   "devDependencies": {
-    "@saudaro/testing-utils": "*"
+    "@saudaro/testing-utils": "*",
+    "@types/sanitize-html": "^2.16.2"
   }
 }

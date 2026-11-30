@@ -2,9 +2,11 @@
 
 import { createContext, useContext, useCallback, useState, useEffect } from 'react';
 import type { ApiClient, TokenPair, Viewer } from '@/lib/api-client';
+import { hydrateMarketplace, resetMarketplace } from '@/lib/marketplace/store';
 
 export interface AuthUser {
   userId: string;
+  email: string;
   companyId?: string;
   accessToken: string;
   refreshToken: string;
@@ -25,7 +27,8 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
-function saveSession(tokens: TokenPair, viewer: Viewer) {
+function saveSession(tokens: TokenPair, viewer: Viewer, email: string) {
+  localStorage.setItem('saudaro_email', email);
   localStorage.setItem('saudaro_access_token', tokens.accessToken);
   localStorage.setItem('saudaro_refresh_token', tokens.refreshToken);
   localStorage.setItem('saudaro_user_id', viewer.userId);
@@ -34,9 +37,10 @@ function saveSession(tokens: TokenPair, viewer: Viewer) {
   localStorage.setItem('saudaro_permissions', JSON.stringify(viewer.permissions));
 }
 
-function toAuthUser(tokens: TokenPair, viewer: Viewer): AuthUser {
+function toAuthUser(tokens: TokenPair, viewer: Viewer, email: string): AuthUser {
   return {
     userId: viewer.userId,
+    email,
     companyId: viewer.companyId ?? undefined,
     accessToken: tokens.accessToken,
     refreshToken: tokens.refreshToken,
@@ -54,6 +58,7 @@ export function AuthProvider({ children, apiClient }: { children: React.ReactNod
     if (token) {
       setUser({
         userId: localStorage.getItem('saudaro_user_id') || '',
+        email: localStorage.getItem('saudaro_email') || '',
         companyId: localStorage.getItem('saudaro_company_id') || undefined,
         accessToken: token,
         refreshToken: refreshToken || '',
@@ -63,6 +68,13 @@ export function AuthProvider({ children, apiClient }: { children: React.ReactNod
     setIsLoading(false);
   }, []);
 
+  // Each account keeps its own working data (RFQs, quotations, profile, wishlist) in this browser.
+  const signedInUserId = user?.userId;
+  const signedInEmail = user?.email ?? '';
+  useEffect(() => {
+    if (signedInUserId) hydrateMarketplace(signedInUserId, signedInEmail);
+  }, [signedInUserId, signedInEmail]);
+
   const setToken = useCallback((newToken: string) => {
     localStorage.setItem('saudaro_access_token', newToken);
   }, []);
@@ -70,8 +82,9 @@ export function AuthProvider({ children, apiClient }: { children: React.ReactNod
   const login = useCallback(async (email: string, password: string) => {
     const tokens = await apiClient.login(email, password);
     const viewer = await apiClient.viewer(tokens.accessToken);
-    saveSession(tokens, viewer);
-    setUser(toAuthUser(tokens, viewer));
+    const normalized = email.trim().toLowerCase();
+    saveSession(tokens, viewer, normalized);
+    setUser(toAuthUser(tokens, viewer, normalized));
   }, [apiClient]);
 
   const register = useCallback(async (email: string, password: string, locale = 'en') => {
@@ -84,8 +97,9 @@ export function AuthProvider({ children, apiClient }: { children: React.ReactNod
 
     const tokens = await apiClient.refresh(refreshToken, companyId);
     const viewer = await apiClient.viewer(tokens.accessToken);
-    saveSession(tokens, viewer);
-    setUser(toAuthUser(tokens, viewer));
+    const known = localStorage.getItem('saudaro_email') || '';
+    saveSession(tokens, viewer, known);
+    setUser(toAuthUser(tokens, viewer, known));
   }, [apiClient]);
 
   const logout = useCallback(async () => {
@@ -103,6 +117,8 @@ export function AuthProvider({ children, apiClient }: { children: React.ReactNod
     localStorage.removeItem('saudaro_user_id');
     localStorage.removeItem('saudaro_company_id');
     localStorage.removeItem('saudaro_permissions');
+    localStorage.removeItem('saudaro_email');
+    resetMarketplace();
 
     setUser(null);
   }, [apiClient]);

@@ -30,7 +30,7 @@ export class CatalogApiError extends Error {
 
 const PRODUCT_CARD = `slug title supplierName supplierSlug location categorySlug categoryName kind verifiedLevels
   price currency unit moq moqUnit incoterm documentsCount sampleAvailable`;
-const DOCUMENT = 'name kind sizeLabel status note';
+const DOCUMENT = 'id name kind sizeLabel status note';
 const REVIEW = 'buyerType buyerCountry rating body';
 const EXPORTER_SUMMARY = `slug name city countryName supplierType yearsInBusiness memberSince verifiedLevels rating
   reviewCount responseHours completedDeals productCount`;
@@ -49,7 +49,7 @@ const PRODUCTS_QUERY = `query Products($filter: ProductFilterInput) { products(f
   total items { ${PRODUCT_CARD} }
 } }`;
 const PRODUCT_QUERY = `query Product($slug: String!) { product(slug: $slug) {
-  ${PRODUCT_CARD} subcategoryName incotermPlace description hsCode leadTimeMinDays leadTimeMaxDays packing paymentTerms certifications
+  ${PRODUCT_CARD} subcategoryName incotermPlace description descriptionHtml originCountry hsCode leadTimeMinDays leadTimeMaxDays packing paymentTerms certifications
   specifications { label value }
   priceTiers { minQty maxQty unitPrice }
   documents { ${DOCUMENT} }

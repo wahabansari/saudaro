@@ -5,8 +5,9 @@ import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Icon, toIconName } from '@/icons';
 import { BrandLogo } from '@/components/ui/BrandLogo';
-import { useMarketplace } from '@/lib/marketplace/store';
 import type { NavMenu, NavSurface } from '@/lib/catalog/types';
+import { ProfileMenu } from './ProfileMenu';
+import { useAuth } from '@/hooks/useAuth';
 import { useNavigation } from './NavigationProvider';
 import { useSiteNav } from './useSiteNav';
 
@@ -32,24 +33,28 @@ interface SiteHeaderProps {
   variant?: SiteHeaderVariant;
 }
 
-const initialsOf = (name: string): string =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? '')
-    .join('') || '?';
-
 /**
  * The site header. Menus, columns, links and the category panel all come from the catalog API (the navigation
  * query), so changing them in the database changes the site without a deploy.
  */
-export function SiteHeader({ surface = 'public', variant = 'default' }: SiteHeaderProps) {
+export function SiteHeader({ surface: requestedSurface = 'public', variant = 'default' }: SiteHeaderProps) {
+  const { isAuthenticated, isLoading } = useAuth();
+  // Signed in: the profile menu and workspace menus everywhere. Anonymous: the public header, whatever the page asked.
+  const surface: NavSurface = isLoading ? requestedSurface : isAuthenticated ? 'app' : 'public';
   const nav = useSiteNav();
   const navigation = useNavigation();
   const pathname = usePathname();
-  const companyName = useMarketplace((state) => state.profile.companyName);
   const [stuck, setStuck] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  // The phone menu closes after any navigation and on Escape.
+  useEffect(() => setMobileOpen(false), [pathname]);
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setMobileOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileOpen]);
 
   // A class instead of a scroll-driven CSS animation: it behaves the same in every browser.
   useEffect(() => {
@@ -124,9 +129,8 @@ export function SiteHeader({ surface = 'public', variant = 'default' }: SiteHead
             <a href="/negotiation" className="sa-iconbtn sa-iconbtn--nav" aria-label="Notifications">
               <Icon name="bell" size={20} />
             </a>
-            <a href="/account" aria-label="Account">
-              <span className="sa-avatar">{initialsOf(companyName)}</span>
-            </a>
+            <ProfileMenu />
+            <MenuButton open={mobileOpen} onToggle={() => setMobileOpen((value) => !value)} />
           </div>
         ) : (
           <div style={{ display: 'flex', gap: '10px', alignItems: 'center', justifyContent: 'flex-end' }}>
@@ -137,9 +141,11 @@ export function SiteHeader({ surface = 'public', variant = 'default' }: SiteHead
               <Icon name="plus" size={20} />
               Post an RFQ
             </a>
+            <MenuButton open={mobileOpen} onToggle={() => setMobileOpen((value) => !value)} />
           </div>
         )}
       </div>
+      {mobileOpen && <MobileMenu menus={menus} categories={categories} signedIn={surface === 'app'} />}
       <div className={`sa-megamenu sa-megamenu--full ${nav.str('m0Cls')}`} onMouseEnter={nav.fn('catEnter')} onMouseLeave={nav.fn('catLeave')}>
         <div className={`sa-mega__panel sa-mega__panel--cats ${nav.str('catSelCls')}`}>
           <div className="sa-mega__catlist">
@@ -178,5 +184,41 @@ export function SiteHeader({ surface = 'public', variant = 'default' }: SiteHead
         </div>
       </div>
     </header>
+  );
+}
+
+function MenuButton({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  return (
+    <button type="button" className="sa-nav__burger sa-iconbtn sa-iconbtn--nav" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="mobile-menu" onClick={onToggle}>
+      <Icon name={open ? 'x' : 'list'} size={22} />
+    </button>
+  );
+}
+
+/** The phone menu: the same menus and categories as the desktop header, as one scrolling list. */
+function MobileMenu({ menus, categories, signedIn }: { menus: NavMenu[]; categories: { slug: string; name: string }[]; signedIn: boolean }) {
+  return (
+    <div id="mobile-menu" className="sa-mnav" role="dialog" aria-label="Menu">
+      <details className="sa-mnav__group" open>
+        <summary>Categories</summary>
+        {categories.map((category) => (
+          <a key={category.slug} href={`/catalog?category=${category.slug}`}>{category.name}</a>
+        ))}
+      </details>
+      {menus.map((menu) => (
+        <details key={menu.key} className="sa-mnav__group">
+          <summary>{menu.label}</summary>
+          {menu.columns.flatMap((column) => column.items).map((item, position) => (
+            <a key={`${position}-${item.href}`} href={item.href}>{item.title}</a>
+          ))}
+        </details>
+      ))}
+      {!signedIn && (
+        <div className="sa-mnav__cta">
+          <a className="sa-btn sa-btn--outline" href="/login">Sign in</a>
+          <a className="sa-btn" href="/rfqs/new">Post an RFQ</a>
+        </div>
+      )}
+    </div>
   );
 }

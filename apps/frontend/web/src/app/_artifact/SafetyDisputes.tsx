@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { Combobox } from '@/components/ui/Combobox';
 import { Icon } from '@/icons';
 import { SiteFooter } from '@/components/nav/SiteFooter';
 import { SiteHeader } from '@/components/nav/SiteHeader';
@@ -206,26 +207,7 @@ export default function SafetyDisputes() {
                 </h3>
                 <div className="pg-form">
                   <div className="sa-field" style={{ gridColumn: "span 2" }}>
-                    <label className="sa-label">
-                      What are you reporting?
-                    </label>
-                    <select className="sa-select" name="what-are-you-reporting">
-                      <option>
-                        Listing or product
-                      </option>
-                      <option>
-                        Exporter profile
-                      </option>
-                      <option>
-                        Document that looks altered
-                      </option>
-                      <option>
-                        Message or behaviour
-                      </option>
-                      <option>
-                        Shipment or delivery
-                      </option>
-                    </select>
+                    <Combobox label="What are you reporting?" name="what-are-you-reporting" options={[{"value":"Listing or product","label":"Listing or product"},{"value":"Exporter profile","label":"Exporter profile"},{"value":"Document that looks altered","label":"Document that looks altered"},{"value":"Message or behaviour","label":"Message or behaviour"},{"value":"Shipment or delivery","label":"Shipment or delivery"}]} defaultValue="Listing or product" />
                   </div>
                   <div className="sa-field" style={{ gridColumn: "span 2" }}>
                     <label className="sa-label">

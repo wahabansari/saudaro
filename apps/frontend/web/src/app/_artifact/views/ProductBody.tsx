@@ -7,8 +7,12 @@ import { ProductCardView, VerificationBadge, exporterHref, formatNumber } from '
 import { fetchProduct } from '@/lib/catalog/api';
 import type { PriceTier, ProductDetail, ProductDocument } from '@/lib/catalog/types';
 import { useRemote } from '@/lib/catalog/useRemote';
+import { useAuth } from '@/hooks/useAuth';
+import { toggleWishlist, useMarketplace } from '@/lib/marketplace/store';
+import { listingsApi } from '@/lib/listings/api';
 
 const THUMBNAIL_COUNT = 4;
+const PHOTO_LABELS = ['Product view', 'Packaging', 'Close-up', 'Documents'] as const;
 const TABS = [
   { id: 'overview', label: 'Overview' },
   { id: 'documents', label: 'Documents' },
@@ -40,7 +44,7 @@ const metaLabel = (label: string, value: string) => (
   </div>
 );
 
-function DocumentRow({ document }: { document: ProductDocument }) {
+function DocumentRow({ document, onDownload }: { document: ProductDocument; onDownload?: (document: ProductDocument) => void }) {
   const badge =
     document.status === 'valid' ? (
       <span className="sa-badge sa-badge--success"><Icon name="ok" size={20} />Valid</span>
@@ -50,7 +54,14 @@ function DocumentRow({ document }: { document: ProductDocument }) {
       <span className="sa-badge sa-badge--outline"><Icon name="lock" size={20} />Pending</span>
     );
   return (
-    <a className="sa-doc" href="#">
+    <a
+      className="sa-doc"
+      href="#"
+      onClick={(event) => {
+        event.preventDefault();
+        if (document.id && onDownload) onDownload(document);
+      }}
+    >
       <span className="sa-doc__icon"><Icon name="file" size={20} /></span>
       <span className="sa-doc__meta">
         <span className="sa-doc__name" style={{ display: 'block' }}>{document.name}</span>
@@ -59,7 +70,7 @@ function DocumentRow({ document }: { document: ProductDocument }) {
         </span>
       </span>
       {badge}
-      {document.status === 'valid' && <Icon name="download" size={20} />}
+      {document.id && onDownload && <Icon name="download" size={20} />}
     </a>
   );
 }
@@ -77,7 +88,18 @@ function Stars({ rating }: { rating: number }) {
 export function ProductBody() {
   const params = useParams<{ id: string }>();
   const slug = params.id;
-  const { data: product, error, loading, reload } = useRemote<ProductDetail | null>(slug, (signal) => fetchProduct(slug, signal));
+  const { isAuthenticated, isLoading: authLoading, refresh } = useAuth();
+  // A signed-in visitor asks the owner-aware endpoint first, so the owner also sees their own drafts.
+  const { data: product, error, loading, reload } = useRemote<ProductDetail | null>(`${slug}:${authLoading ? 'wait' : isAuthenticated}`, async (signal) => {
+    if (isAuthenticated) {
+      try {
+        return await listingsApi(() => refresh()).product(slug);
+      } catch {
+        // Not signed in anymore or not reachable: fall back to the public page.
+      }
+    }
+    return fetchProduct(slug, signal);
+  });
 
   if (error) {
     return (
@@ -113,9 +135,20 @@ export function ProductBody() {
 
 function ProductView({ product }: { product: ProductDetail }) {
   const [selectedThumb, setSelectedThumb] = useState(0);
-  const [saved, setSaved] = useState(false);
+  const saved = useMarketplace((state) => state.wishlist.includes(product.slug));
   const [tab, setTab] = useState<(typeof TABS)[number]['id']>('overview');
   const { exporter } = product;
+  const { isAuthenticated, refresh } = useAuth();
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+  const download = async (document: ProductDocument) => {
+    if (!document.id) return;
+    setDownloadError(null);
+    try {
+      await listingsApi(() => refresh()).download({ id: document.id, name: document.name });
+    } catch (cause) {
+      setDownloadError(cause instanceof Error ? cause.message : 'The download failed.');
+    }
+  };
   const sameExporter = product.related.some((item) => item.supplierSlug === exporter.slug);
 
   const goTo = (id: (typeof TABS)[number]['id']) => {
@@ -132,6 +165,14 @@ function ProductView({ product }: { product: ProductDetail }) {
           <i />
         </div>
         <div className="wrap">
+          {product.isOwner && (
+            <div className="sa-alert" role="status" style={{ marginTop: '88px' }}>
+              <div>
+                <strong>{product.status === 'draft' ? 'Draft: only you can see this page.' : 'This is your listing.'}</strong>{' '}
+                <a href={`/products/${product.slug}/edit`}>Edit listing</a>
+              </div>
+            </div>
+          )}
           <nav aria-label="Breadcrumb" className="wrap" style={{ paddingTop: '24px' }}>
             <ol className="sa-crumb">
               <li><a href="/">Home</a></li>
@@ -150,17 +191,22 @@ function ProductView({ product }: { product: ProductDetail }) {
                 <button
                   key={index}
                   type="button"
-                  aria-label={`Photo ${index + 1}`}
+                  aria-label={PHOTO_LABELS[index]}
                   aria-pressed={selectedThumb === index}
                   onClick={() => setSelectedThumb(index)}
                   style={{ width: '72px', height: '72px', borderRadius: '10px', background: 'var(--grey-100)', border: `2px solid ${selectedThumb === index ? 'var(--action)' : 'var(--grey-200)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--grey-400)', cursor: 'pointer', padding: 0 }}
                 >
-                  <Icon name="package" size={20} />
+                  <span style={{ display: 'grid', gap: '2px', justifyItems: 'center' }}>
+                    <Icon name={index === 3 ? 'file' : 'package'} size={20} />
+                    <span style={{ fontSize: '9px' }}>{index + 1}</span>
+                  </span>
                 </button>
               ))}
             </div>
-            <div style={{ height: '100%', minHeight: '300px', maxHeight: '420px', borderRadius: '14px', background: 'var(--grey-100)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--grey-400)' }}>
-              <Icon name="package" size={20} style={{ width: '72px', height: '72px' }} />
+            <div aria-live="polite" style={{ height: '100%', minHeight: '300px', maxHeight: '420px', borderRadius: '14px', background: selectedThumb === 3 ? 'var(--action-soft)' : 'var(--grey-100)', display: 'grid', gap: '12px', alignContent: 'center', justifyItems: 'center', color: 'var(--grey-500)', transition: 'background 160ms ease' }}>
+              <Icon name={selectedThumb === 3 ? 'file' : 'package'} size={20} style={{ width: '72px', height: '72px' }} />
+              <strong>{PHOTO_LABELS[selectedThumb]}</strong>
+              <span className="sa-muted">{`${product.title} · ${selectedThumb + 1} of ${THUMBNAIL_COUNT}`}</span>
             </div>
           </div>
           <div style={{ display: 'grid', gap: '14px' }}>
@@ -227,7 +273,10 @@ function ProductView({ product }: { product: ProductDetail }) {
                 style={{ width: 'var(--control-lg)', height: 'var(--control-lg)' }}
                 aria-label="Save product"
                 aria-pressed={saved}
-                onClick={() => setSaved((value) => !value)}
+                onClick={() => {
+                  if (isAuthenticated) toggleWishlist(product.slug);
+                  else window.location.assign(`/login?next=${encodeURIComponent(`/catalog/${product.slug}`)}`);
+                }}
               >
                 <Icon name="heart" size={20} />
               </button>
@@ -246,7 +295,12 @@ function ProductView({ product }: { product: ProductDetail }) {
         <div id="product-overview" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.35fr) minmax(0,1fr)', gap: '48px', marginTop: '28px', alignItems: 'start', scrollMarginTop: '88px' }}>
           <div>
             <h3 style={{ margin: '0 0 12px' }}>Description</h3>
-            <p style={{ font: '400 16px/26px var(--font-sans)', color: 'var(--grey-700)', margin: '0 0 24px' }}>{product.description}</p>
+            {product.descriptionHtml ? (
+              // The catalog service sanitises this HTML against an allowlist (no scripts, handlers, images or iframes) before storing it.
+              <div className="sa-richtext" style={{ font: '400 16px/26px var(--font-sans)', color: 'var(--grey-700)', margin: '0 0 24px' }} dangerouslySetInnerHTML={{ __html: product.descriptionHtml }} />
+            ) : (
+              <p style={{ font: '400 16px/26px var(--font-sans)', color: 'var(--grey-700)', margin: '0 0 24px' }}>{product.description}</p>
+            )}
             {product.specifications.length > 0 && (
               <>
                 <h3 style={{ margin: '0 0 12px' }}>Specifications</h3>
@@ -287,12 +341,16 @@ function ProductView({ product }: { product: ProductDetail }) {
               {product.documents.length === 0 ? (
                 <p className="sa-muted" style={{ margin: 0 }}>No documents have been uploaded for this product yet.</p>
               ) : (
+                <>
+                  {downloadError && <p role="alert" style={{ color: 'var(--danger-text)', margin: '0 0 8px' }}>{downloadError}</p>}
                 <div style={{ display: 'grid', gap: '8px' }}>
                   {product.documents.map((document) => (
-                    <DocumentRow key={document.name} document={document} />
+                    <DocumentRow key={document.id ?? document.name} document={document} onDownload={isAuthenticated ? download : undefined} />
                   ))}
                 </div>
+                </>
               )}
+              {product.documents.length > 0 && !isAuthenticated && <p className="sa-muted" style={{ margin: '10px 0 0', font: '400 13px/18px var(--font-sans)' }}><a href={`/login?next=${encodeURIComponent(`/catalog/${product.slug}`)}`}>Sign in</a> to download documents.</p>}
             </div>
           </div>
         </div>

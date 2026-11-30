@@ -42,5 +42,5 @@ GraphQL: `POST http://localhost:4000/graphql` with `{ health { status } }`.
 
 ## Documentation
 
-The full index is `docs/README.md`. To design or build the interface, start with `docs/UI_DESIGN_BRIEF.md`; to run the
+Running, structure, keys and the deployment plan are in `docs/DEPLOYMENT.md`. The full index is `docs/README.md`. To design or build the interface, start with `docs/UI_DESIGN_BRIEF.md`; to run the
 backend, start with `docs/LOCAL_DEVELOPMENT.md`.

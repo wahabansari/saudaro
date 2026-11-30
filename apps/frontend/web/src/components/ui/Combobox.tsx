@@ -13,6 +13,8 @@ export type ComboboxProps = Omit<ComponentProps<'div'>, 'onChange' | 'defaultVal
   placeholder?: string;
   defaultValue?: string;
   onChange?: (value: string) => void;
+  /** Field name: the selected value is submitted with the surrounding form. */
+  name?: string;
 };
 
 export function Combobox({
@@ -22,6 +24,7 @@ export function Combobox({
   placeholder = 'Select',
   defaultValue,
   onChange,
+  name,
   className,
   ...props
 }: ComboboxProps) {
@@ -41,6 +44,7 @@ export function Combobox({
       <label id={id} className="sa-label">
         {label}
       </label>
+      {name && <input type="hidden" name={name} value={value ?? ''} />}
       <P.Root open={open} onOpenChange={setOpen}>
         <div className="sa-combo" data-open={open || undefined}>
           <P.Trigger

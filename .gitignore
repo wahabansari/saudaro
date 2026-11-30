@@ -7,6 +7,7 @@ coverage/
 *.log
 .tmp/
 .next/
+.next-e2e/
 next-env.d.ts
 *.tsbuildinfo
 apps/frontend/web/tests/visual/.output

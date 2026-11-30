@@ -43,6 +43,7 @@ interface ProductFilterArgs {
   sort?: string | null;
   limit?: number | null;
   offset?: number | null;
+  slugs?: string[] | null;
 }
 
 /** Query string of GET /v1/products. The catalog service validates it again (lists are comma-separated). */
@@ -55,6 +56,7 @@ function productQuery(filter: ProductFilterArgs | null | undefined): string {
   set('search', f.search);
   set('category', f.categories?.join(','));
   set('subcategory', f.subcategories?.join(','));
+  set('slugs', f.slugs?.join(','));
   set('incoterm', f.incoterm);
   set('verifiedOnly', f.verifiedOnly);
   set('sampleOnly', f.sampleOnly);

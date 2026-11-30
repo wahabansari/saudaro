@@ -89,6 +89,8 @@ export interface ProductPage {
 export type ProductSort = 'relevance' | 'price-asc' | 'price-desc' | 'moq-asc';
 
 export interface ProductFilter {
+  /** Exact product slugs, e.g. a wishlist. */
+  slugs?: string[];
   sort?: ProductSort;
   search?: string;
   categories?: string[];
@@ -114,6 +116,8 @@ export interface PriceTier {
 }
 
 export interface ProductDocument {
+  /** Set when a file is stored; signed-in users can download it. */
+  id: string | null;
   name: string;
   kind: string;
   sizeLabel: string;
@@ -172,6 +176,11 @@ export interface ProductDetail extends ProductCard {
   subcategoryName: string | null;
   incotermPlace: string;
   description: string;
+  /** Sanitised rich-text HTML written by the seller. */
+  descriptionHtml: string;
+  originCountry: string;
+  status?: 'draft' | 'active';
+  isOwner?: boolean;
   hsCode: string;
   leadTimeMinDays: number;
   leadTimeMaxDays: number;

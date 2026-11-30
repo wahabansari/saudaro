@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { Combobox } from '@/components/ui/Combobox';
 import { Icon } from '@/icons';
 import { SiteFooter } from '@/components/nav/SiteFooter';
 import { SiteHeader } from '@/components/nav/SiteHeader';
@@ -96,48 +97,10 @@ export default function ContactSupport() {
                     <input className="sa-input " placeholder="name@company.com" defaultValue="" name="work-email" />
                   </div>
                   <div className="sa-field" style={{ gridColumn: "span 1" }}>
-                    <label className="sa-label">
-                      I am an
-                    </label>
-                    <select className="sa-select" name="i-am-an">
-                      <option>
-                        Importer
-                      </option>
-                      <option>
-                        Exporter
-                      </option>
-                      <option>
-                        Not sure yet
-                      </option>
-                    </select>
+                    <Combobox label="I am an" name="i-am-an" options={[{"value":"Importer","label":"Importer"},{"value":"Exporter","label":"Exporter"},{"value":"Not sure yet","label":"Not sure yet"}]} defaultValue="Importer" />
                   </div>
                   <div className="sa-field" style={{ gridColumn: "span 1" }}>
-                    <label className="sa-label">
-                      Topic
-                    </label>
-                    <select className="sa-select" name="topic">
-                      <option>
-                        RFQs and quotations
-                      </option>
-                      <option>
-                        Verification
-                      </option>
-                      <option>
-                        Negotiation
-                      </option>
-                      <option>
-                        Shipping & customs
-                      </option>
-                      <option>
-                        Payments
-                      </option>
-                      <option>
-                        Account & security
-                      </option>
-                      <option>
-                        Something else
-                      </option>
-                    </select>
+                    <Combobox label="Topic" name="topic" options={[{"value":"RFQs and quotations","label":"RFQs and quotations"},{"value":"Verification","label":"Verification"},{"value":"Negotiation","label":"Negotiation"},{"value":"Shipping & customs","label":"Shipping & customs"},{"value":"Payments","label":"Payments"},{"value":"Account & security","label":"Account & security"},{"value":"Something else","label":"Something else"}]} defaultValue="RFQs and quotations" />
                   </div>
                   <div className="sa-field" style={{ gridColumn: "span 2" }}>
                     <label className="sa-label">

@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { Combobox } from '@/components/ui/Combobox';
 import { useState, type FormEvent } from 'react';
 import { addRfq } from '@/lib/marketplace/store';
 import { INCOTERMS, UNITS, type Incoterm, type Unit } from '@/lib/marketplace/types';
@@ -133,32 +134,7 @@ export default function PostRFQ() {
                       <input className="sa-input " placeholder="e.g. Basmati rice 1121 Steam" defaultValue="" name="product-name" />
                     </div>
                     <div className="sa-field" style={{ gridColumn: "span 1" }}>
-                      <label className="sa-label">
-                        Category
-                      </label>
-                      <select className="sa-select" name="category">
-                        <option>
-                          Select category
-                        </option>
-                        <option>
-                          Rice & Grains
-                        </option>
-                        <option>
-                          Spices & Herbs
-                        </option>
-                        <option>
-                          Textiles & Apparel
-                        </option>
-                        <option>
-                          Leather & Footwear
-                        </option>
-                        <option>
-                          Pharma & Medical Supplies
-                        </option>
-                        <option>
-                          Minerals & Salt
-                        </option>
-                      </select>
+                      <Combobox label="Category" name="category" options={[{"value":"Select category","label":"Select category"},{"value":"Rice & Grains","label":"Rice & Grains"},{"value":"Spices & Herbs","label":"Spices & Herbs"},{"value":"Textiles & Apparel","label":"Textiles & Apparel"},{"value":"Leather & Footwear","label":"Leather & Footwear"},{"value":"Pharma & Medical Supplies","label":"Pharma & Medical Supplies"},{"value":"Minerals & Salt","label":"Minerals & Salt"}]} defaultValue="Select category" />
                     </div>
                     <div className="sa-field" style={{ gridColumn: "span 1" }}>
                       <label className="sa-label">
@@ -194,29 +170,7 @@ export default function PostRFQ() {
                       <input className="sa-input " placeholder="500" defaultValue="" name="quantity" />
                     </div>
                     <div className="sa-field" style={{ gridColumn: "span 1" }}>
-                      <label className="sa-label">
-                        Unit
-                      </label>
-                      <select className="sa-select" name="unit">
-                        <option>
-                          MT (metric tonnes)
-                        </option>
-                        <option>
-                          kg
-                        </option>
-                        <option>
-                          pieces
-                        </option>
-                        <option>
-                          sq metres
-                        </option>
-                        <option>
-                          20ft containers
-                        </option>
-                        <option>
-                          40ft containers
-                        </option>
-                      </select>
+                      <Combobox label="Unit" name="unit" options={[{"value":"MT (metric tonnes)","label":"MT (metric tonnes)"},{"value":"kg","label":"kg"},{"value":"pieces","label":"pieces"},{"value":"sq metres","label":"sq metres"},{"value":"20ft containers","label":"20ft containers"},{"value":"40ft containers","label":"40ft containers"}]} defaultValue="MT (metric tonnes)" />
                     </div>
                     <div className="sa-field" style={{ gridColumn: "span 1" }}>
                       <label className="sa-label">
@@ -225,42 +179,10 @@ export default function PostRFQ() {
                       <input className="sa-input " placeholder="1,180" defaultValue="" name="target-price-optional" />
                     </div>
                     <div className="sa-field" style={{ gridColumn: "span 1" }}>
-                      <label className="sa-label">
-                        Currency and unit
-                      </label>
-                      <select className="sa-select" name="currency-and-unit">
-                        <option>
-                          USD per MT
-                        </option>
-                        <option>
-                          USD per kg
-                        </option>
-                        <option>
-                          USD per piece
-                        </option>
-                        <option>
-                          EUR per MT
-                        </option>
-                      </select>
+                      <Combobox label="Currency and unit" name="currency-and-unit" options={[{"value":"USD per MT","label":"USD per MT"},{"value":"USD per kg","label":"USD per kg"},{"value":"USD per piece","label":"USD per piece"},{"value":"EUR per MT","label":"EUR per MT"}]} defaultValue="USD per MT" />
                     </div>
                     <div className="sa-field" style={{ gridColumn: "span 1" }}>
-                      <label className="sa-label">
-                        Order frequency
-                      </label>
-                      <select className="sa-select" name="order-frequency">
-                        <option>
-                          One-time order
-                        </option>
-                        <option>
-                          Monthly
-                        </option>
-                        <option>
-                          Quarterly
-                        </option>
-                        <option>
-                          Contract supply
-                        </option>
-                      </select>
+                      <Combobox label="Order frequency" name="order-frequency" options={[{"value":"One-time order","label":"One-time order"},{"value":"Monthly","label":"Monthly"},{"value":"Quarterly","label":"Quarterly"},{"value":"Contract supply","label":"Contract supply"}]} defaultValue="One-time order" />
                     </div>
                     <div className="sa-field" style={{ gridColumn: "span 1" }}>
                       <label className="sa-label">
@@ -281,47 +203,7 @@ export default function PostRFQ() {
                   </div>
                   <div className="pg-form">
                     <div className="sa-field" style={{ gridColumn: "span 1" }}>
-                      <label className="sa-label">
-                        Incoterms® 2020 rule
-                      </label>
-                      <select className="sa-select" name="incoterms-2020-rule">
-                        <option>
-                          Select a rule
-                        </option>
-                        <option>
-                          EXW — Ex Works
-                        </option>
-                        <option>
-                          FCA — Free Carrier
-                        </option>
-                        <option>
-                          CPT — Carriage Paid To
-                        </option>
-                        <option>
-                          CIP — Carriage and Insurance Paid To
-                        </option>
-                        <option>
-                          DAP — Delivered at Place
-                        </option>
-                        <option>
-                          DPU — Delivered at Place Unloaded
-                        </option>
-                        <option>
-                          DDP — Delivered Duty Paid
-                        </option>
-                        <option>
-                          FAS — Free Alongside Ship
-                        </option>
-                        <option>
-                          FOB — Free on Board
-                        </option>
-                        <option>
-                          CFR — Cost and Freight
-                        </option>
-                        <option>
-                          CIF — Cost, Insurance and Freight
-                        </option>
-                      </select>
+                      <Combobox label="Incoterms® 2020 rule" name="incoterms-2020-rule" options={[{"value":"Select a rule","label":"Select a rule"},{"value":"EXW — Ex Works","label":"EXW — Ex Works"},{"value":"FCA — Free Carrier","label":"FCA — Free Carrier"},{"value":"CPT — Carriage Paid To","label":"CPT — Carriage Paid To"},{"value":"CIP — Carriage and Insurance Paid To","label":"CIP — Carriage and Insurance Paid To"},{"value":"DAP — Delivered at Place","label":"DAP — Delivered at Place"},{"value":"DPU — Delivered at Place Unloaded","label":"DPU — Delivered at Place Unloaded"},{"value":"DDP — Delivered Duty Paid","label":"DDP — Delivered Duty Paid"},{"value":"FAS — Free Alongside Ship","label":"FAS — Free Alongside Ship"},{"value":"FOB — Free on Board","label":"FOB — Free on Board"},{"value":"CFR — Cost and Freight","label":"CFR — Cost and Freight"},{"value":"CIF — Cost, Insurance and Freight","label":"CIF — Cost, Insurance and Freight"}]} defaultValue="Select a rule" />
                     </div>
                     <div className="sa-field" style={{ gridColumn: "span 1" }}>
                       <label className="sa-label">
@@ -354,26 +236,7 @@ export default function PostRFQ() {
                   </div>
                   <div className="pg-form">
                     <div className="sa-field" style={{ gridColumn: "span 2" }}>
-                      <label className="sa-label">
-                        Preferred payment method
-                      </label>
-                      <select className="sa-select" name="preferred-payment-method">
-                        <option>
-                          Letter of credit at sight (UCP 600)
-                        </option>
-                        <option>
-                          Documents against payment (URC 522)
-                        </option>
-                        <option>
-                          T/T 30% advance, 70% against copy of B/L
-                        </option>
-                        <option>
-                          T/T 100% advance
-                        </option>
-                        <option>
-                          Open account
-                        </option>
-                      </select>
+                      <Combobox label="Preferred payment method" name="preferred-payment-method" options={[{"value":"Letter of credit at sight (UCP 600)","label":"Letter of credit at sight (UCP 600)"},{"value":"Documents against payment (URC 522)","label":"Documents against payment (URC 522)"},{"value":"T/T 30% advance, 70% against copy of B/L","label":"T/T 30% advance, 70% against copy of B/L"},{"value":"T/T 100% advance","label":"T/T 100% advance"},{"value":"Open account","label":"Open account"}]} defaultValue="Letter of credit at sight (UCP 600)" />
                     </div>
                     <div className="sa-field" style={{ gridColumn: "span 2" }}>
                       <label className="sa-label">
@@ -476,17 +339,7 @@ export default function PostRFQ() {
                   </div>
                   <div className="pg-form">
                     <div className="sa-field" style={{ gridColumn: "span 1" }}>
-                      <label className="sa-label">
-                        Sample needed before order?
-                      </label>
-                      <select className="sa-select" name="sample-needed-before-order">
-                        <option>
-                          Yes, before ordering
-                        </option>
-                        <option>
-                          No
-                        </option>
-                      </select>
+                      <Combobox label="Sample needed before order?" name="sample-needed-before-order" options={[{"value":"Yes, before ordering","label":"Yes, before ordering"},{"value":"No","label":"No"}]} defaultValue="Yes, before ordering" />
                     </div>
                     <div className="sa-field" style={{ gridColumn: "span 1" }}>
                       <label className="sa-label">

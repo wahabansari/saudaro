@@ -1,5 +1,10 @@
 import PostRFQ from '@/app/_artifact/PostRFQ';
+import { RequireAuth } from '@/components/auth/RequireAuth';
 
 export default function PostRFQPage() {
-  return <PostRFQ />;
+  return (
+    <RequireAuth>
+      <PostRFQ />
+    </RequireAuth>
+  );
 }

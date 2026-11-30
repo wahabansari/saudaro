@@ -1,5 +1,5 @@
-import Account from '@/app/_artifact/Account';
+import { redirect } from 'next/navigation';
 
 export default function AccountPage() {
-  return <Account />;
+  redirect('/company');
 }

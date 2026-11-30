@@ -5,8 +5,7 @@ import { useRouter } from 'next/navigation';
 
 /**
  * Internal links are plain anchors on the design pages, which reload the whole document. This intercepts
- * same-origin clicks, navigates with the App Router, and wraps the change in a View Transition when the
- * browser supports it.
+ * same-origin clicks, navigates with the App Router. (The browser View Transition cross-fade was removed: it flashed the old page on every route change.)
  */
 export function ViewTransitions() {
   const router = useRouter();
@@ -28,11 +27,7 @@ export function ViewTransitions() {
         window.dispatchEvent(new Event('sa:navigating'));
         router.push(`${url.pathname}${url.search}${url.hash}`);
       };
-      if ('startViewTransition' in document) {
-        document.startViewTransition(navigate);
-      } else {
-        navigate();
-      }
+      navigate();
     }
 
     document.addEventListener('click', onClick, true);

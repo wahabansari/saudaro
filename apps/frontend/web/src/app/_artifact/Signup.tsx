@@ -2,10 +2,12 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import { rememberSignupDetails } from '@/lib/marketplace/store';
 import { useAuth } from '@/hooks/useAuth';
 import { Icon } from '@/icons';
 import { InputWithIcon } from '@/components/auth/InputWithIcon';
 import { BrandLogo } from '@/components/ui/BrandLogo';
+import { Alert } from '@/components/ui/Alert';
 import './site.css';
 import './signup.css';
 
@@ -31,6 +33,7 @@ export default function Signup() {
     if (!termsAccepted) return setError('Accept the terms to create your account.');
     try {
       await register(email, password);
+      rememberSignupDetails(email, String(data.get('fn') ?? ''), String(data.get('cn') ?? ''));
       localStorage.setItem('saudaro_account_type', role);
       router.push('/login');
     } catch (err) {
@@ -102,19 +105,19 @@ export default function Signup() {
               </label>
             </div>
             <form style={{ display: "grid", gap: "16px" }} onSubmit={onSubmit} noValidate>
-              {error && <p role="alert" className="sa-error">{error}</p>}
+              {error && <Alert tone="danger" title="Could not create account">{error}</Alert>}
               <div className="grid-2" style={{ gap: "14px" }}>
                 <div className="sa-field">
                   <label className="sa-label" htmlFor="fn">
                     Full name
                   </label>
-                  <InputWithIcon id="fn" placeholder="Muhammad Wahab" name="fn" icon="user" />
+                  <InputWithIcon id="fn" placeholder="Your full name" name="fn" icon="user" />
                 </div>
                 <div className="sa-field">
                   <label className="sa-label" htmlFor="cn">
                     Company name
                   </label>
-                  <InputWithIcon id="cn" placeholder="Al Noor Foods" name="cn" icon="building" />
+                  <InputWithIcon id="cn" placeholder="Your company name" name="cn" icon="building" />
                 </div>
               </div>
               <div className="sa-field">

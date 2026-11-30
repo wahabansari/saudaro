@@ -2,7 +2,6 @@
 @import "./saudaro-tokens.css";
 @import "./saudaro-bundle.css";
 @import "./saudaro-overrides.css";
-@import "./view-transitions.css";
 
 /* 2. Tailwind: base only emits its variables (preflight is disabled in tailwind.config.ts) */
 @tailwind base;
@@ -15,3 +14,23 @@
 :where(button,input,select,textarea){font:inherit;color:inherit}
 :where(img,video){display:block;max-width:100%}
 :where(a){color:inherit}
+
+html, body { min-height: 100%; }
+body { min-width: 320px; }
+
+/* Feedback always reserves its note line, so validation never shifts neighbouring fields. */
+.sa-field > .sa-hint,
+.sa-field > .sa-error { min-height: 1.25rem; }
+
+@keyframes saudaro-feedback-in {
+  from { opacity: 0; transform: translateY(-0.35rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.sa-alert,
+.sa-error:not(:empty) { animation: saudaro-feedback-in 180ms ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sa-alert,
+  .sa-error:not(:empty) { animation: none; }
+}
