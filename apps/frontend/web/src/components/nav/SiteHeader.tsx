@@ -8,6 +8,7 @@ import { BrandLogo } from '@/components/ui/BrandLogo';
 import type { NavMenu, NavSurface } from '@/lib/catalog/types';
 import { ProfileMenu } from './ProfileMenu';
 import { useAuth } from '@/hooks/useAuth';
+import { FALLBACK_NAVIGATION } from '@/lib/catalog/fallback-navigation';
 import { useNavigation } from './NavigationProvider';
 import { useSiteNav } from './useSiteNav';
 
@@ -42,7 +43,8 @@ export function SiteHeader({ surface: requestedSurface = 'public', variant = 'de
   // Signed in: the profile menu and workspace menus everywhere. Anonymous: the public header, whatever the page asked.
   const surface: NavSurface = isLoading ? requestedSurface : isAuthenticated ? 'app' : 'public';
   const nav = useSiteNav();
-  const navigation = useNavigation();
+  // The header keeps its links when the catalog API is unreachable (backend down): the built-in menus stand in.
+  const navigation = useNavigation() ?? FALLBACK_NAVIGATION;
   const pathname = usePathname();
   const [stuck, setStuck] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -64,7 +66,8 @@ export function SiteHeader({ surface: requestedSurface = 'public', variant = 'de
     return () => window.removeEventListener('scroll', update);
   }, []);
 
-  const menus = (navigation?.menus ?? []).filter((menu) => menu.surfaces.includes(surface));
+  // Public menus always show; menus for signed-in users (RFQs, negotiations, tracking) are added after sign-in.
+  const menus = (navigation?.menus ?? []).filter((menu) => menu.surfaces.includes('public') || (surface === 'app' && menu.surfaces.includes('app')));
   const categories = (navigation?.categories ?? []).slice(0, MAX_CATEGORIES);
   const isCurrent = (menu: NavMenu) => {
     const path = MENU_PATHS[menu.key];
@@ -126,9 +129,6 @@ export function SiteHeader({ surface: requestedSurface = 'public', variant = 'de
         </nav>
         {surface === 'app' ? (
           <div style={{ display: 'flex', gap: '10px', alignItems: 'center', justifyContent: 'flex-end' }}>
-            <a href="/negotiation" className="sa-iconbtn sa-iconbtn--nav" aria-label="Notifications">
-              <Icon name="bell" size={20} />
-            </a>
             <ProfileMenu />
             <MenuButton open={mobileOpen} onToggle={() => setMobileOpen((value) => !value)} />
           </div>

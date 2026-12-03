@@ -64,9 +64,10 @@ export function ExporterBody() {
 
 function ExporterView({ exporter }: { exporter: ExporterProfile }) {
   const [tab, setTab] = useState<Tab>('Products');
+  // The reply time is a default until the seller has completed a deal, so it is not shown before then.
   const stats: [string, string][] = [
     [formatNumber(exporter.productCount), 'Products listed'],
-    [`${exporter.responseHours} hrs`, 'Reply time'],
+    ...(exporter.completedDeals > 0 ? ([[`${exporter.responseHours} hrs`, 'Reply time']] as [string, string][]) : []),
     [formatNumber(exporter.completedDeals), 'Completed deals'],
   ];
 
@@ -101,7 +102,6 @@ function ExporterView({ exporter }: { exporter: ExporterProfile }) {
           </div>
           <div style={{ display: 'grid', gap: '10px', justifyItems: 'end' }}>
             <div style={{ display: 'flex', gap: '8px' }}>
-              <a className="sa-btn sa-btn--outline" href="/negotiation"><Icon name="msg" size={20} />Message</a>
               <a className="sa-btn" href="/rfqs/new"><Icon name="send" size={20} />Request quotation</a>
             </div>
             <div style={{ display: 'flex', gap: '24px' }}>

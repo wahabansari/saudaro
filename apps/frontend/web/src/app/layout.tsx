@@ -7,6 +7,7 @@ import { SaudaroProvider } from '@/providers/SaudaroProvider';
 import { ViewTransitions } from '@/providers/ViewTransitions';
 import { ArtifactBehaviors } from '@/providers/ArtifactBehaviors';
 import { RouteProgressBar } from '@/providers/RouteProgressBar';
+import { Toaster } from '@/components/ui/Toast';
 
 export const metadata: Metadata = {
   title: { default: 'SAUDARO', template: '%s · SAUDARO' },
@@ -39,6 +40,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <ArtifactBehaviors />
           <RouteProgressBar />
           <NavigationProvider initial={navigation}>{children}</NavigationProvider>
+          <Toaster />
         </SaudaroProvider>
       </body>
     </html>

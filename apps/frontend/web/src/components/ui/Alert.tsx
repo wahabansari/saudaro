@@ -17,22 +17,14 @@ export type AlertProps = Omit<ComponentProps<'div'>, 'title'> & {
 export function Alert({ tone = 'info', title, className, children, ...props }: AlertProps) {
   const { icon, role } = TONES[tone];
   return (
-    <div className="@container min-w-0 max-w-full">
-      <div
-        role={role}
-        className={clsx(
-          'sa-alert',
-          tone !== 'info' && `sa-alert--${tone}`,
-          'flex-col @xs:flex-row',
-          className,
-        )}
-        {...props}
-      >
-        <Icon name={icon} size={20} />
-        <div className="min-w-0">
-          <strong>{title}</strong>
-          <br />
-          {children}
+    <div className="min-w-0 max-w-full">
+      <div role={role} className={clsx('sa-alert items-center', tone !== 'info' && `sa-alert--${tone}`, className)} {...props}>
+        <span className="sa-alert__icon" aria-hidden="true">
+          <Icon name={icon} size={20} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <strong className="block">{title}</strong>
+          {children && <div>{children}</div>}
         </div>
       </div>
     </div>

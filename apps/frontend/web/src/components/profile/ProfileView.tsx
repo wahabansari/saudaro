@@ -18,10 +18,10 @@ import '@/app/_artifact/site.css';
 const MIN_NAME_LENGTH = 2;
 const ROLE_LABEL: Record<string, string> = { owner: 'Owner', admin: 'Admin', manager: 'Manager', member: 'Member', viewer: 'Viewer' };
 
-/** The signed-in user's profile: personal details, the account and its permissions, companies, and sign out. */
+/** The signed-in user's profile: personal details, companies, and sign out. */
 export function ProfileView() {
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { logout } = useAuth();
   const profile = useMarketplace((state) => state.profile);
 
   const [name, setName] = useState(profile.name);
@@ -113,31 +113,6 @@ export function ProfileView() {
               </div>
             </form>
             <div style={{ display: 'grid', gap: '16px' }}>
-              <div className="sa-card" style={{ display: 'grid', gap: '12px' }}>
-                <h2 style={{ font: '600 20px/28px var(--font-sans)', margin: 0 }}>Account</h2>
-                <dl style={{ display: 'grid', gap: '10px', margin: 0, font: '400 14px/20px var(--font-sans)' }}>
-                  <div>
-                    <dt className="sa-muted">User ID</dt>
-                    <dd className="sa-mono" style={{ margin: 0, wordBreak: 'break-all' }}>{user?.userId ?? '–'}</dd>
-                  </div>
-                  <div>
-                    <dt className="sa-muted">Active company</dt>
-                    <dd className="sa-mono" style={{ margin: 0, wordBreak: 'break-all' }}>{user?.companyId ?? 'None selected'}</dd>
-                  </div>
-                  <div>
-                    <dt className="sa-muted">Permissions</dt>
-                    <dd style={{ margin: '4px 0 0', display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                      {user && user.permissions.length > 0 ? (
-                        user.permissions.map((permission) => (
-                          <span key={permission} className="sa-badge sa-badge--outline">{permission}</span>
-                        ))
-                      ) : (
-                        <span className="sa-muted">None yet</span>
-                      )}
-                    </dd>
-                  </div>
-                </dl>
-              </div>
               <div className="sa-card" style={{ display: 'grid', gap: '12px' }}>
                 <h2 style={{ font: '600 20px/28px var(--font-sans)', margin: 0 }}>Your companies</h2>
                 {companiesError ? (

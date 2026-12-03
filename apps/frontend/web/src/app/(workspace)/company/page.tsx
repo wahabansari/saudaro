@@ -64,7 +64,7 @@ export default function AccountPage() {
   };
 
   return (
-    <div className="flex max-w-5xl flex-col gap-8">
+    <div className="flex flex-col gap-8">
       <PageHeader title="Company profile" description="Keep your personal details and company identity up to date." />
       <Card className="flex flex-col gap-5">
         <div>

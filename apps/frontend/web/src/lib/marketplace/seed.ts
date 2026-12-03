@@ -12,4 +12,5 @@ export const EMPTY_STATE: MarketplaceState = {
   profile: { name: '', jobTitle: '', companyName: '', email: '' },
   prefs: { 'rfq-updates': true, 'new-quotations': true, messages: true, 'deal-updates': true, marketing: false },
   verificationSubmitted: false,
+  rfqDraft: null,
 };

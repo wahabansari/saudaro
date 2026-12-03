@@ -134,6 +134,22 @@ export function addRfq(input: NewRfqInput): Rfq {
   return rfq;
 }
 
+export function saveRfqDraft(values: Record<string, string>): void {
+  emit({ ...state, rfqDraft: values });
+}
+
+export function discardRfqDraft(): void {
+  emit({ ...state, rfqDraft: null });
+}
+
+/** The buyer closes their own RFQ: it stops taking quotations. */
+export function closeRfq(rfqId: string): void {
+  const rfq = state.rfqs.find((item) => item.id === rfqId);
+  if (!rfq?.mine) throw new Error('Only the buyer can close this RFQ.');
+  if (rfq.status === 'awarded' || rfq.status === 'closed') throw new Error('This RFQ is already finished.');
+  emit({ ...state, rfqs: state.rfqs.map((item) => (item.id === rfqId ? { ...item, status: 'closed' as const } : item)) });
+}
+
 export function submitQuotation(rfqId: string, input: NewQuotationInput): Quotation {
   const rfq = state.rfqs.find((item) => item.id === rfqId);
   if (!rfq) throw new Error('This RFQ no longer exists.');

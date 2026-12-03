@@ -1,5 +1,41 @@
 /* Product changes layered on top of the design kit. The kit files stay untouched; this file loads right after them. */
 
+/* ---------- Home "Built for both sides of the trade": two equal side cards, Incoterms strip underneath. */
+.bento-merged.sides-b > .bc.w3 { grid-column: span 3; }
+.bento-merged.sides-b > .sides-inco { order: 2; grid-column: 1 / -1; }
+.sides-imp,
+.sides-exp {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+.sides-inco > .sx-card {
+  flex-direction: row !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px !important;
+  padding: 20px 28px;
+}
+.sides-inco > .sx-card > h3 { flex: 1 1 280px; }
+.sides-inco > .sx-card > div { margin-top: 0 !important; }
+@media (max-width: 800px) {
+  .bento-merged.sides-b { grid-template-columns: minmax(0, 1fr); }
+  .bento-merged.sides-b > .bc,
+  .bento-merged.sides-b > .bc.w3,
+  .bento-merged.sides-b > .sides-inco { grid-column: 1 / -1; }
+  .sides-imp,
+  .sides-exp { padding: 20px; }
+}
+
+/* ---------- Scrollbar: reserve its width and never let an open menu, select or dialog resize the page.
+   Radix locks body scroll and pads the body by the scrollbar width, which shifts the page and sticky header sideways. */
+html {
+  scrollbar-gutter: stable;
+}
+body[data-scroll-locked] {
+  padding-right: 0 !important;
+  margin-right: 0 !important;
+  --removed-body-scroll-bar-size: 0px !important;
+}
+
 /* ---------- Text: stylistic sets (numerals keep their own settings through .num / .sa-num / .sa-mono) */
 body {
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
@@ -504,6 +540,11 @@ html header.sa-nav.sa-nav--overlay.sa-nav--grid button.sa-avatar.sa-iconbtn.sa-i
   background: #0f2a63 !important;
   color: #fff !important;
   border-radius: 50%;
+  /* The generic .sa-iconbtn rule makes the button wider than tall; keep the avatar a true circle. */
+  width: 40px !important;
+  min-width: 40px !important;
+  height: 40px;
+  padding: 0 !important;
 }
 
 /* Rich-text editor (listing description) */
@@ -569,3 +610,70 @@ html header.sa-nav.sa-nav--overlay.sa-nav--grid button.sa-avatar.sa-iconbtn.sa-i
   .btn-row{flex-wrap:wrap}
   .grid-2 > div > div[style*="display: grid"]{grid-template-columns:minmax(0,1fr)}
 }
+
+/* ---------- Signed-in pages: centred container, full-width page band under the fixed header */
+.ws-main{padding:96px 0 72px;overflow-x:clip}
+.ws-main:has(> .wrap > .ws-band:first-child),.ws-main:has(> .wrap > :first-child > .ws-band:first-child){padding-top:0}
+.ws-band.page-band{margin-inline:calc(50% - 50vw);margin-bottom:8px;padding-top:104px!important;padding-bottom:32px!important}
+.ws-band__inner{position:relative;z-index:1}
+.ws-band__crumb{padding-bottom:14px}
+.ws-band__row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 24px;flex-wrap:wrap}
+.ws-band__row h1{margin:0;overflow-wrap:anywhere}
+.ws-band__desc{margin:8px 0 0;max-width:720px;font:400 16px/24px var(--font-sans)}
+.ws-band__actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (max-width:640px){
+  .ws-band.page-band{padding-top:92px!important;padding-bottom:24px!important;margin-bottom:0}
+  .ws-band__actions{width:100%}
+}
+
+/* ---------- Toast stack (bottom right, above dialogs) */
+.sa-toaster{position:fixed;right:24px;bottom:24px;z-index:2147483000;display:flex;flex-direction:column;align-items:flex-end;gap:12px;pointer-events:none;max-width:calc(100vw - 32px)}
+.sa-toaster > .sa-toast{pointer-events:auto}
+.sa-toast span{display:block;color:var(--grey-600,#51608A);margin-top:2px}
+@media (max-width:640px){.sa-toaster{right:16px;left:16px;bottom:16px;align-items:stretch}.sa-toaster > .sa-toast{width:100%}}
+
+/* ---------- Dropdowns, menus and the calendar open and close smoothly */
+.sa-combo__panel{transform-origin:var(--radix-popper-transform-origin,top left)}
+.sa-combo__panel[data-state="open"],.sa-menu[data-state="open"],.sa-cal[data-state="open"],.sa-popover[data-state="open"]{animation:sa-pop-in 180ms var(--ease-pop,cubic-bezier(.2,.9,.3,1.1)) both}
+.sa-combo__panel[data-state="closed"],.sa-menu[data-state="closed"],.sa-cal[data-state="closed"],.sa-popover[data-state="closed"]{animation:sa-pop-out 140ms ease-in both!important}
+.sa-menu[role="listbox"]{animation:sa-pop-in 180ms var(--ease-pop,cubic-bezier(.2,.9,.3,1.1)) both}
+@media (prefers-reduced-motion:reduce){
+  .sa-combo__panel,.sa-menu,.sa-cal,.sa-popover,.sa-toast{animation-duration:1ms!important}
+}
+
+/* ---------- Attached files under the RFQ form: full-width list */
+.rfq-files{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.rfq-files li{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--grey-200);border-radius:var(--radius-md,10px);background:var(--white)}
+.rfq-files li[data-refused="true"]{border-color:var(--danger-border,#F4C7C3);background:var(--danger-soft,#FDECEC)}
+.rfq-files__name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.rfq-files__meta{font-size:13px;color:var(--grey-600,#51608A)}
+
+/* ---------- Invalid field scrolled into view gets a short shake */
+@keyframes sa-field-shake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.sa-field-flash{animation:sa-field-shake 320ms ease-in-out 1}
+[data-invalid] .sa-combo__trigger{border-color:var(--danger,#D92D20)!important;box-shadow:0 0 0 3px var(--danger-soft,#FDECEC)}
+
+/* The bundle fades out every [data-state=closed] element, but Radix also marks the BUTTON that opens a menu,
+   popover or date picker as closed. Triggers (they carry aria-expanded) must stay visible. */
+[data-state="closed"][aria-expanded]{animation:none!important;opacity:1}
+
+/* ---------- Alert: icon in a soft circle, centred against the text */
+.sa-alert{align-items:center}
+.sa-alert__icon{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.7)}
+.sa-alert__icon svg{width:20px;height:20px}
+
+/* ---------- Pill tabs: no rule underneath, the selected tab is a filled pill */
+.sa-tabs.sa-tabs--pills{border-bottom:0;gap:8px;padding:4px;background:var(--grey-50,#F4F6FA);border-radius:999px;width:fit-content;max-width:100%}
+.sa-tabs--pills .sa-tab{border:0!important;border-radius:999px;padding:8px 18px;color:var(--grey-700,#3D4A66);background:transparent;cursor:pointer;font-weight:500}
+.sa-tabs--pills .sa-tab:hover{background:rgba(255,255,255,.7);color:var(--ink)}
+.sa-tabs--pills .sa-tab[data-state="active"]{background:var(--white,#fff);color:var(--action);font-weight:600;box-shadow:0 1px 3px rgba(15,42,99,.12)}
+.sa-tabpanel{margin-top:24px}
+.sa-tabpanel[data-state="active"]{animation:sa-fade-up 220ms var(--ease-pop,ease-out) both}
+@keyframes sa-fade-up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- Settings: section intro on the left, its controls on the right */
+.settings-section{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:16px 48px;align-items:start;padding:28px 0;border-top:1px solid var(--grey-100)}
+.settings-section:first-child{border-top:0;padding-top:0}
+.settings-section__intro h2{margin:0;font:600 18px/26px var(--font-sans);color:var(--ink)}
+.settings-section__intro p{margin:6px 0 0;font:400 14px/22px var(--font-sans);color:var(--grey-600,#51608A)}
+@media (max-width:900px){.settings-section{grid-template-columns:minmax(0,1fr)}}

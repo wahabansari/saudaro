@@ -446,7 +446,7 @@ function CatalogView() {
               </span>
               <Combobox
                 label="Sort by"
-                className="w-[200px]"
+                className="w-[200px] [&>label]:sr-only"
                 options={SORT_OPTIONS}
                 defaultValue="relevance"
                 onChange={(value) => update({ sort: value as ProductSort })}

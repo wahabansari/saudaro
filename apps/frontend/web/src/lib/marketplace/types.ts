@@ -11,6 +11,8 @@ export type RfqStatus = 'open' | 'quoted' | 'negotiating' | 'awarded' | 'closed'
 export type QuotationStatus = 'submitted' | 'countered' | 'accepted' | 'rejected';
 export type DocumentStatus = 'verified' | 'pending' | 'rejected';
 
+export type RfqAttachment = { id: string; name: string; size: number };
+
 export type Rfq = {
   id: string;
   ref: string;
@@ -22,6 +24,12 @@ export type Rfq = {
   port: string;
   deadline: string;
   notes: string;
+  /** Everything else the buyer filled in (category, payment terms, packing and so on), shown on the RFQ page. */
+  details?: { label: string; value: string }[];
+  requiredDocuments?: string[];
+  attachments?: RfqAttachment[];
+  /** The catalog product this RFQ was started from, when it was. */
+  productSlug?: string;
   buyer: string;
   mine: boolean;
   status: RfqStatus;
@@ -75,9 +83,12 @@ export type MarketplaceState = {
   profile: Profile;
   prefs: Record<string, boolean>;
   verificationSubmitted: boolean;
+  /** The RFQ form as the buyer left it when they chose "Save as draft" (field name to value). */
+  rfqDraft: Record<string, string> | null;
 };
 
-export type NewRfqInput = Pick<Rfq, 'product' | 'hsCode' | 'quantity' | 'unit' | 'incoterm' | 'port' | 'deadline' | 'notes'>;
+export type NewRfqInput = Pick<Rfq, 'product' | 'hsCode' | 'quantity' | 'unit' | 'incoterm' | 'port' | 'deadline' | 'notes'> &
+  Partial<Pick<Rfq, 'details' | 'requiredDocuments' | 'attachments' | 'productSlug'>>;
 
 export type NewQuotationInput = Pick<Quotation, 'price' | 'currency' | 'unit' | 'incoterm' | 'leadDays'>;
 

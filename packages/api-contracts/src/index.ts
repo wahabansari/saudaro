@@ -24,6 +24,8 @@ const email = z.email().max(254);
 const password = z.string().min(12).max(128);
 export const registerInput = z.object({ email, password, locale: z.string().min(2).max(10).default('en') });
 export const loginInput = z.object({ email, password });
+/** Signed-in password change: the current password proves it is really the account owner. */
+export const changePasswordInput = z.object({ currentPassword: z.string().min(1).max(128), newPassword: password });
 export const refreshInput = z.object({
   refreshToken: z.string().min(20).max(200),
   companyId: z.uuid().optional(),

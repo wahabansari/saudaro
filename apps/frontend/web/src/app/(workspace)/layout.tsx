@@ -19,10 +19,11 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
       {ownChrome ? (
         children
       ) : (
-        <div className="flex min-h-screen flex-col bg-grey-50">
-          <SiteHeader surface="app" variant="light" />
-          <main id="main" className="min-w-0 flex-1 py-8">
-            <div className="w-full px-[clamp(1rem,4vw,4rem)]">{children}</div>
+        <div className="flex min-h-screen flex-col bg-white">
+          <SiteHeader surface="app" />
+          {/* Same centred container as the public pages; each page's PageHeader band spans the full width. */}
+          <main id="main" className="ws-main min-w-0 flex-1">
+            <div className="wrap">{children}</div>
           </main>
           <SiteFooter />
         </div>

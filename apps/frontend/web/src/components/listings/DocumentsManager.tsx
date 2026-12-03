@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import * as D from '@radix-ui/react-dialog';
-import { DOCUMENT_KINDS, MAX_DOCUMENT_BYTES } from '@saudaro/api-contracts';
+import { DOCUMENT_KINDS } from '@saudaro/api-contracts';
+import { precheckPdf } from '@/lib/files/pdf-precheck';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { FileUpload } from '@/components/ui/FileUpload';
@@ -15,15 +16,6 @@ type Upload = { id: number; name: string; state: 'checking' | 'uploading' | 'don
 
 const STATUS_LABEL: Record<ProductDocument['status'], string> = { valid: 'Verified', pending: 'Awaiting review', expired: 'Expired' };
 
-/** First line of defence in the browser; the server repeats and extends every one of these checks. */
-async function precheck(file: File): Promise<string | null> {
-  if (file.size === 0) return 'The file is empty.';
-  if (file.size > MAX_DOCUMENT_BYTES) return `The file is larger than ${MAX_DOCUMENT_BYTES / 1024 / 1024} MB.`;
-  if (!/\.pdf$/i.test(file.name)) return 'Only PDF files are accepted.';
-  const head = new TextDecoder('latin1').decode(await file.slice(0, 5).arrayBuffer());
-  if (head !== '%PDF-') return 'This file is not a real PDF.';
-  return null;
-}
 
 type Props = {
   slug: string;
@@ -50,7 +42,7 @@ export function DocumentsManager({ slug, documents, onChanged }: Props) {
     for (const file of files) {
       const id = Date.now() + Math.random();
       setUploads((rows) => [{ id, name: file.name, state: 'checking', percent: 0 }, ...rows]);
-      const problem = await precheck(file);
+      const problem = await precheckPdf(file);
       if (problem) {
         patch(id, { state: 'rejected', message: problem });
         rejected += 1;

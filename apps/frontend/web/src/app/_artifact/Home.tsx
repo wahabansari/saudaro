@@ -147,7 +147,7 @@ export default function Home() {
               </p>
             </div>
             <div className="bento bento-merged sides-b">
-              <div className="bc w4">
+              <div className="bc w3">
                 <div className="sx-card sides-imp">
                   <div className="sides-txt">
                     <span className="sa-badge sa-badge--outline ic-row" style={{ width: "fit-content" }}>
@@ -184,7 +184,7 @@ export default function Home() {
                   </div>
                 </div>
               </div>
-              <div className="bc w2">
+              <div className="bc w6 sides-inco">
                 <div className="sx-card" style={{ height: "100%", display: "flex", flexDirection: "column", gap: "12px" }}>
                   <span className="sx-kicker" style={{ margin: "0" }}>
                     Incoterms® 2020
@@ -214,7 +214,7 @@ export default function Home() {
                   </div>
                 </div>
               </div>
-              <div className="bc w4">
+              <div className="bc w3">
                 <div className="sx-card sx-card--dark dark-anim sides-exp">
                   <div className="mesh">
                     <i />

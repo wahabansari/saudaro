@@ -11,15 +11,16 @@ export type TabsProps = Omit<ComponentProps<typeof RadixTabs.Root>, 'children'> 
 export function Tabs({ items, className, ...props }: TabsProps) {
   return (
     <RadixTabs.Root className={clsx('@container', className)} {...props}>
-      <RadixTabs.List className="sa-tabs flex-wrap">
+      <RadixTabs.List className="sa-tabs sa-tabs--pills flex-wrap">
         {items.map(({ value, label }) => (
           <RadixTabs.Trigger key={value} value={value} className="sa-tab">
             {label}
           </RadixTabs.Trigger>
         ))}
       </RadixTabs.List>
+      {/* Only the selected panel is rendered; the others mount when their tab is chosen. */}
       {items.map(({ value, panel }) => (
-        <RadixTabs.Content key={value} value={value} forceMount>
+        <RadixTabs.Content key={value} value={value} className="sa-tabpanel">
           {panel}
         </RadixTabs.Content>
       ))}

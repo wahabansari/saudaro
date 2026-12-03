@@ -1,7 +1,7 @@
 import type { Express } from 'express';
-import { loginInput, logoutInput, refreshInput, registerInput } from '@saudaro/api-contracts';
+import { changePasswordInput, loginInput, logoutInput, refreshInput, registerInput } from '@saudaro/api-contracts';
 import type { TokenService } from '@saudaro/authentication';
-import { asyncHandler } from '@saudaro/error-handling';
+import { AuthenticationError, asyncHandler } from '@saudaro/error-handling';
 import { requireCaller, requireServiceAuth } from '@saudaro/service-kit';
 import { parseInput } from '@saudaro/validation';
 import { HEADERS } from '@saudaro/api-contracts';
@@ -49,6 +49,19 @@ export function mountRoutes(app: Express, deps: { auth: AuthService; tokens: Tok
     internal,
     asyncHandler(async (req, res) => {
       await auth.logout(parseInput(logoutInput, req.body));
+      res.status(204).end();
+    }),
+  );
+  /** Signed-in password change; the gateway forwards the user's access token next to its own service token. */
+  app.post(
+    '/v1/auth/change-password',
+    internal,
+    asyncHandler(async (req, res) => {
+      const token = req.header(HEADERS.userToken);
+      if (!token) throw new AuthenticationError('User authentication is required.', { code: 'USER_AUTH_REQUIRED' });
+      const claims = await tokens.verifyAccess(token);
+      await auth.changePassword(claims.sub, parseInput(changePasswordInput, req.body));
+      res.setHeader('Cache-Control', 'private, no-store');
       res.status(204).end();
     }),
   );

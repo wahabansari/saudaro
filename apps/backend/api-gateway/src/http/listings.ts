@@ -30,14 +30,15 @@ export function listingsRouter(deps: ListingsDeps): Router {
   const router = Router();
   router.use(requireUser(deps.tokens));
 
-  const forward = (buildPath: (req: Request) => string, hasBody = false): RequestHandler =>
+  const forward = (buildPath: (req: Request) => string, hasBody = false, target: 'catalog-service' | 'identity-service' = 'catalog-service'): RequestHandler =>
     asyncHandler(async (req: Request, res: Response) => {
       if (!serviceTokens) throw new DependencyError('This service is not available right now.');
-      const serviceToken = await serviceTokens.signServiceToken('api-gateway', 'catalog-service');
+      const serviceToken = await serviceTokens.signServiceToken('api-gateway', target);
+      const baseUrl = target === 'identity-service' ? config.IDENTITY_SERVICE_URL : config.CATALOG_SERVICE_URL;
       const contentType = req.header('content-type');
       let upstream: globalThis.Response;
       try {
-        upstream = await fetch(`${config.CATALOG_SERVICE_URL}${buildPath(req)}`, {
+        upstream = await fetch(`${baseUrl}${buildPath(req)}`, {
           method: req.method,
           headers: {
             authorization: `Bearer ${serviceToken}`,
@@ -67,6 +68,8 @@ export function listingsRouter(deps: ListingsDeps): Router {
 
   const seg = (value: string | string[] | undefined) => encodeURIComponent(String(value ?? ''));
 
+  // Password change belongs to the identity service; it ends every session of the account on success.
+  router.post('/me/password', forward(() => '/v1/auth/change-password', true, 'identity-service'));
   router.get('/me/seller', forward(() => '/v1/me/seller'));
   router.put('/me/seller', forward(() => '/v1/me/seller', true));
   router.get('/me/products', forward(() => '/v1/me/products'));

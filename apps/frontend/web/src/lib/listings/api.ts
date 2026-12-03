@@ -98,6 +98,8 @@ export function listingsApi(refresh?: Refresh) {
     update: (slug: string, input: ProductInput) => call<{ slug: string }>(`/me/products/${encodeURIComponent(slug)}`, { method: 'PUT', ...json(input) }),
     setStatus: (slug: string, status: 'draft' | 'active') => callEmpty(`/me/products/${encodeURIComponent(slug)}/status`, { method: 'POST', ...json({ status }) }),
     remove: (slug: string) => callEmpty(`/me/products/${encodeURIComponent(slug)}`, { method: 'DELETE' }),
+    /** Ends every session of the account on success, so the caller signs the user out afterwards. */
+    changePassword: (input: { currentPassword: string; newPassword: string }) => callEmpty('/me/password', { method: 'POST', ...json(input) }),
     removeDocument: (slug: string, id: string) => callEmpty(`/me/products/${encodeURIComponent(slug)}/documents/${encodeURIComponent(id)}`, { method: 'DELETE' }),
     /** Sends the PDF as the raw request body; `onProgress` receives 0 to 100. */
     uploadDocument: (slug: string, file: File, kind: string, onProgress?: (percent: number) => void) =>

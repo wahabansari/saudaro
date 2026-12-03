@@ -129,6 +129,25 @@ export function createAuthService(deps: { pool: pg.Pool; tokens: TokenService; c
       return { accessToken, refreshToken };
     },
 
+    /**
+     * Changes the password of a signed-in user. Every session of the account ends (the version bump invalidates
+     * access tokens, the revocation ends refresh tokens), so a stolen session cannot outlive the change.
+     */
+    async changePassword(userId: string, input: { currentPassword: string; newPassword: string }): Promise<void> {
+      const found = await pool.query<{ password_hash: string; status: string }>('SELECT password_hash, status FROM identity.users WHERE id = $1', [userId]);
+      const user = found.rows[0];
+      const currentOk = await verifyPassword(input.currentPassword, user?.password_hash ?? DUMMY_HASH);
+      // 403, not 401: the web client treats 401 as "session expired" and would try to refresh instead of showing this.
+      if (!user || !currentOk || user.status !== 'active') throw new AuthorizationError('The current password is not correct.', { code: 'INVALID_CURRENT_PASSWORD' });
+      if (input.newPassword === input.currentPassword) throw new AuthorizationError('Choose a password you have not used on this account just now.', { code: 'PASSWORD_UNCHANGED' });
+      const passwordHash = await hashPassword(input.newPassword);
+      await withSystemContext(pool, async (tx) => {
+        await tx.query('UPDATE identity.users SET password_hash = $2, session_version = session_version + 1 WHERE id = $1', [userId, passwordHash]);
+        await tx.query('UPDATE identity.sessions SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL', [userId]);
+        await tx.query("INSERT INTO identity.audit_log (actor_type, actor_user_id, action, resource_type, resource_id) VALUES ('user', $1, 'user.password_changed', 'user', $1)", [userId]);
+      });
+    },
+
     async logout(input: { refreshToken: string }): Promise<void> {
       await pool.query(
         'UPDATE identity.sessions SET revoked_at = now() WHERE revoked_at IS NULL AND id = (SELECT session_id FROM identity.refresh_tokens WHERE token_hash = $1)',

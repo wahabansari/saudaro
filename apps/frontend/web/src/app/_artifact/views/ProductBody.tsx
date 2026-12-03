@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { Icon } from '@/icons';
 import { ProductCardView, VerificationBadge, exporterHref, formatNumber } from '@/components/catalog/ProductCardView';
@@ -11,8 +11,6 @@ import { useAuth } from '@/hooks/useAuth';
 import { toggleWishlist, useMarketplace } from '@/lib/marketplace/store';
 import { listingsApi } from '@/lib/listings/api';
 
-const THUMBNAIL_COUNT = 4;
-const PHOTO_LABELS = ['Product view', 'Packaging', 'Close-up', 'Documents'] as const;
 const TABS = [
   { id: 'overview', label: 'Overview' },
   { id: 'documents', label: 'Documents' },
@@ -103,7 +101,7 @@ export function ProductBody() {
 
   if (error) {
     return (
-      <div className="wrap" style={{ padding: '140px 0 96px' }}>
+      <div className="wrap" style={{ paddingTop: '140px', paddingBottom: '96px' }}>
         <div className="sa-card" role="alert" style={{ textAlign: 'center' }}>
           <strong>This product could not be loaded.</strong>
           <p className="sa-muted" style={{ margin: '6px 0 12px' }}>{error}</p>
@@ -114,14 +112,14 @@ export function ProductBody() {
   }
   if (loading && product === undefined) {
     return (
-      <div className="wrap" style={{ padding: '140px 0 96px' }} aria-busy="true">
+      <div className="wrap" style={{ paddingTop: '140px', paddingBottom: '96px' }} aria-busy="true">
         <div className="sa-card" style={{ minHeight: '320px', opacity: 0.5 }} />
       </div>
     );
   }
   if (!product) {
     return (
-      <div className="wrap" style={{ padding: '140px 0 96px' }}>
+      <div className="wrap" style={{ paddingTop: '140px', paddingBottom: '96px' }}>
         <div className="sa-card" style={{ textAlign: 'center' }}>
           <h1 style={{ fontSize: '24px', margin: '0 0 8px' }}>Product not found</h1>
           <p className="sa-muted" style={{ margin: '0 0 16px' }}>This product is no longer listed or the link is wrong.</p>
@@ -134,10 +132,46 @@ export function ProductBody() {
 }
 
 function ProductView({ product }: { product: ProductDetail }) {
-  const [selectedThumb, setSelectedThumb] = useState(0);
   const saved = useMarketplace((state) => state.wishlist.includes(product.slug));
   const [tab, setTab] = useState<(typeof TABS)[number]['id']>('overview');
+  const [copied, setCopied] = useState(false);
   const { exporter } = product;
+  // A seller with no completed deal and no review has no track record yet: show nothing rather than a default.
+  const hasTrackRecord = exporter.completedDeals > 0;
+  const hasRating = exporter.reviewCount > 0 && exporter.rating > 0;
+  const rfqHref = `/rfqs/new?${new URLSearchParams({
+    product: product.title,
+    category: product.categoryName,
+    hs: product.hsCode,
+    unit: product.moqUnit,
+    slug: product.slug,
+    spec: product.specifications.slice(0, 6).map((spec) => `${spec.label}: ${spec.value}`).join(', '),
+  }).toString()}`;
+
+  // Highlight the tab of the section being read.
+  useEffect(() => {
+    const sections = TABS.map((item) => document.getElementById(`product-${item.id}`)).filter((node): node is HTMLElement => node !== null);
+    if (typeof IntersectionObserver === 'undefined' || sections.length === 0) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (visible) setTab(visible.target.id.replace('product-', '') as (typeof TABS)[number]['id']);
+      },
+      { rootMargin: '-96px 0px -60% 0px' },
+    );
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, [product.slug]);
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
   const { isAuthenticated, refresh } = useAuth();
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const download = async (document: ProductDocument) => {
@@ -158,7 +192,7 @@ function ProductView({ product }: { product: ProductDetail }) {
 
   return (
     <>
-      <div className="mesh-hero page-band" style={{ paddingBottom: '24px!important' }}>
+      <div className="mesh-hero page-band">
         <div className="mesh">
           <i />
           <i />
@@ -173,7 +207,7 @@ function ProductView({ product }: { product: ProductDetail }) {
               </div>
             </div>
           )}
-          <nav aria-label="Breadcrumb" className="wrap" style={{ paddingTop: '24px' }}>
+          <nav aria-label="Breadcrumb" style={{ paddingTop: '24px' }}>
             <ol className="sa-crumb">
               <li><a href="/">Home</a></li>
               <li><a href="/catalog">Catalog</a></li>
@@ -183,31 +217,17 @@ function ProductView({ product }: { product: ProductDetail }) {
           </nav>
         </div>
       </div>
-      <div className="wrap" style={{ padding: '32px 0 0' }}>
+      <div className="wrap" style={{ paddingTop: '32px', paddingBottom: product.related.length > 0 ? '32px' : '96px' }}>
         <div className="grid-2" style={{ gap: '40px', alignItems: 'stretch' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '72px 1fr', gap: '10px', height: '100%' }}>
-            <div style={{ display: 'grid', gap: '8px', alignContent: 'start' }}>
-              {Array.from({ length: THUMBNAIL_COUNT }, (_, index) => (
-                <button
-                  key={index}
-                  type="button"
-                  aria-label={PHOTO_LABELS[index]}
-                  aria-pressed={selectedThumb === index}
-                  onClick={() => setSelectedThumb(index)}
-                  style={{ width: '72px', height: '72px', borderRadius: '10px', background: 'var(--grey-100)', border: `2px solid ${selectedThumb === index ? 'var(--action)' : 'var(--grey-200)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--grey-400)', cursor: 'pointer', padding: 0 }}
-                >
-                  <span style={{ display: 'grid', gap: '2px', justifyItems: 'center' }}>
-                    <Icon name={index === 3 ? 'file' : 'package'} size={20} />
-                    <span style={{ fontSize: '9px' }}>{index + 1}</span>
-                  </span>
-                </button>
-              ))}
+          <div style={{ minHeight: '300px', maxHeight: '420px', height: '100%', borderRadius: '14px', background: 'var(--grey-100)', display: 'grid', gap: '14px', alignContent: 'center', justifyItems: 'center', padding: '24px', textAlign: 'center', color: 'var(--grey-600)' }}>
+            <Icon name="package" size={20} style={{ width: '72px', height: '72px' }} />
+            <strong style={{ font: '600 18px/26px var(--font-sans)', color: 'var(--ink)' }}>{product.title}</strong>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
+              <span className="sa-badge sa-badge--outline">{product.categoryName}</span>
+              {product.subcategoryName && <span className="sa-badge sa-badge--outline">{product.subcategoryName}</span>}
+              <span className="sa-badge sa-badge--outline"><Icon name="pin" size={20} />{product.location}</span>
             </div>
-            <div aria-live="polite" style={{ height: '100%', minHeight: '300px', maxHeight: '420px', borderRadius: '14px', background: selectedThumb === 3 ? 'var(--action-soft)' : 'var(--grey-100)', display: 'grid', gap: '12px', alignContent: 'center', justifyItems: 'center', color: 'var(--grey-500)', transition: 'background 160ms ease' }}>
-              <Icon name={selectedThumb === 3 ? 'file' : 'package'} size={20} style={{ width: '72px', height: '72px' }} />
-              <strong>{PHOTO_LABELS[selectedThumb]}</strong>
-              <span className="sa-muted">{`${product.title} · ${selectedThumb + 1} of ${THUMBNAIL_COUNT}`}</span>
-            </div>
+            <span className="sa-muted" style={{ font: '400 13px/18px var(--font-sans)' }}>The seller has not added photos to this listing.</span>
           </div>
           <div style={{ display: 'grid', gap: '14px' }}>
             <div>
@@ -255,18 +275,18 @@ function ProductView({ product }: { product: ProductDetail }) {
                 {metaLabel('HS code', product.hsCode)}
                 {metaLabel('Lead time', `${product.leadTimeMinDays}–${product.leadTimeMaxDays} days`)}
                 {metaLabel('Packing', product.packing)}
-                {metaLabel('Response', `≤ ${exporter.responseHours} hrs`)}
+                {metaLabel('Response', hasTrackRecord ? `≤ ${exporter.responseHours} hrs` : 'New seller')}
               </div>
             </div>
             <div className="btn-row">
-              <a className="sa-btn sa-btn--lg" href="/rfqs/new">
+              <a className="sa-btn sa-btn--lg" href={rfqHref}>
                 <Icon name="send" size={20} />
                 Request quotation
               </a>
-              <a className="sa-btn sa-btn--outline sa-btn--lg" href="/negotiation">
-                <Icon name="msg" size={20} />
-                Ask a question
-              </a>
+              <button type="button" className="sa-btn sa-btn--outline sa-btn--lg" onClick={copyLink}>
+                <Icon name="link" size={20} />
+                {copied ? 'Link copied' : 'Copy link'}
+              </button>
               <button
                 type="button"
                 className="sa-iconbtn sa-iconbtn--outline"
@@ -361,19 +381,28 @@ function ProductView({ product }: { product: ProductDetail }) {
               <h3 style={{ font: '600 17px/24px var(--font-sans)', margin: '0' }}>{exporter.name}</h3>
               <span className="sa-muted ic-row" style={{ font: '400 14px/20px var(--font-sans)' }}>
                 <Icon name="pin" size={20} />
-                {`${exporter.city}, ${exporter.countryName} · ${exporter.supplierType} · ${exporter.yearsInBusiness} years`}
+                {[`${exporter.city}, ${exporter.countryName}`, exporter.supplierType, `Member since ${exporter.memberSince}`].join(' · ')}
               </span>
             </div>
           </div>
           <div style={{ display: 'flex', gap: '28px', flexWrap: 'wrap' }}>
-            <span className="ic-row" style={{ font: '500 14px/20px var(--font-sans)' }}>
-              <Icon name="star" size={20} />
-              {`${exporter.rating.toFixed(1)} average rating`}
-            </span>
-            <span className="ic-row" style={{ font: '500 14px/20px var(--font-sans)' }}>
-              <Icon name="clock" size={20} />
-              {`≤ ${exporter.responseHours} hr response time`}
-            </span>
+            {hasRating && (
+              <span className="ic-row" style={{ font: '500 14px/20px var(--font-sans)' }}>
+                <Icon name="star" size={20} />
+                {`${exporter.rating.toFixed(1)} average rating`}
+              </span>
+            )}
+            {hasTrackRecord ? (
+              <span className="ic-row" style={{ font: '500 14px/20px var(--font-sans)' }}>
+                <Icon name="clock" size={20} />
+                {`≤ ${exporter.responseHours} hr response time`}
+              </span>
+            ) : (
+              <span className="ic-row sa-muted" style={{ font: '500 14px/20px var(--font-sans)' }}>
+                <Icon name="clock" size={20} />
+                New seller, no completed deals yet
+              </span>
+            )}
             <span className="ic-row" style={{ font: '500 14px/20px var(--font-sans)' }}>
               <Icon name="shield" size={20} />
               {exporter.verifiedLevels === null ? 'Pending review' : `${exporter.verifiedLevels}-level verified`}
@@ -384,6 +413,12 @@ function ProductView({ product }: { product: ProductDetail }) {
             <Icon name="arrow-right" size={20} />
           </a>
         </div>
+        {product.reviews.length === 0 && (
+          <div id="product-reviews" className="sa-card" style={{ marginTop: '28px', scrollMarginTop: '88px' }}>
+            <h3 style={{ margin: '0 0 6px' }}>Buyer reviews</h3>
+            <p className="sa-muted" style={{ margin: 0 }}>No buyer has reviewed this seller yet. Reviews appear here after completed deals.</p>
+          </div>
+        )}
         {product.reviews.length > 0 && (
           <div id="product-reviews" style={{ marginTop: '28px', display: 'grid', gap: '16px', scrollMarginTop: '88px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -406,7 +441,7 @@ function ProductView({ product }: { product: ProductDetail }) {
         )}
       </div>
       {product.related.length > 0 && (
-        <section style={{ padding: '32px 0 64px', background: 'transparent' }}>
+        <section style={{ padding: '32px 0 96px', background: 'transparent', borderTop: '1px solid var(--grey-100)' }}>
           <div className="wrap">
             <h2 style={{ margin: '0 0 20px' }}>{sameExporter ? `More from ${exporter.name}` : 'Related products'}</h2>
             <div className="grid-4">
